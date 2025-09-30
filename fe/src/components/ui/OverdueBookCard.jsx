@@ -1,0 +1,31 @@
+import React from 'react';
+
+const OverdueBookCard = ({ name, id, bookCount, onRefresh, className = "" }) => {
+  return (
+    <div className={`bg-white border border-gray-200 rounded-lg p-3 shadow-sm ${className}`}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+            <svg className="w-4 h-4 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+          <div>
+            <h4 className="font-medium text-black text-sm">{name} ID: {id}</h4>
+            <p className="text-xs text-gray-600">Số sách mượn: {bookCount} cuốn</p>
+          </div>
+        </div>
+        <button 
+          onClick={onRefresh}
+          className="p-1 text-gray-400 hover:text-black hover:bg-gray-100 rounded-full transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default OverdueBookCard;
