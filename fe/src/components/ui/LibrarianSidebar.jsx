@@ -16,19 +16,7 @@ const LibrarianSidebar = ({ currentPage, onPageChange, onLogout }) => {
       </div>
 
       {/* User Info */}
-      <div className="p-4 border-b border-gray-700">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
-          </div>
-          <div>
-            <p className="text-white font-medium">Nguyễn Văn A</p>
-            <p className="text-gray-300 text-sm">Thủ thư</p>
-          </div>
-        </div>
-      </div>
+     
 
       {/* Navigation Menu */}
       <nav className="flex-1 p-4">

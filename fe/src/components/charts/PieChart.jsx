@@ -1,66 +1,77 @@
 import React from 'react';
+import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 const PieChart = ({ data }) => {
-  const total = data.reduce((sum, item) => sum + item.value, 0);
-  let cumulativePercentage = 0;
+  // Chuyển đổi data format cho Recharts
+  const chartData = data.map((item, index) => ({
+    name: item.label,
+    value: item.value,
+    color: item.color
+  }));
+
+  const CustomTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      const data = payload[0];
+      return (
+        <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
+          <p className="font-medium text-gray-800">{data.name}</p>
+          <p className="text-sm text-gray-600">
+            Số lượng: <span className="font-semibold">{data.value}</span>
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-      <h3 className="text-lg font-semibold text-black mb-6">Thống kê sách</h3>
-      
+    <div className="w-full h-full flex flex-col justify-center">
       {/* Pie Chart */}
-      <div className="relative w-64 h-64 mx-auto mb-6">
-        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-          {data.map((item, index) => {
-            const percentage = (item.value / total) * 100;
-            const startAngle = cumulativePercentage * 3.6;
-            const endAngle = (cumulativePercentage + percentage) * 3.6;
-            
-            const radius = 40;
-            const centerX = 50;
-            const centerY = 50;
-            
-            const startAngleRad = (startAngle * Math.PI) / 180;
-            const endAngleRad = (endAngle * Math.PI) / 180;
-            
-            const x1 = centerX + radius * Math.cos(startAngleRad);
-            const y1 = centerY + radius * Math.sin(startAngleRad);
-            const x2 = centerX + radius * Math.cos(endAngleRad);
-            const y2 = centerY + radius * Math.sin(endAngleRad);
-            
-            const largeArcFlag = percentage > 50 ? 1 : 0;
-            
-            const pathData = [
-              `M ${centerX} ${centerY}`,
-              `L ${x1} ${y1}`,
-              `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
-              'Z'
-            ].join(' ');
-            
-            cumulativePercentage += percentage;
-            
-            return (
-              <path
-                key={index}
-                d={pathData}
-                fill={item.color}
-                stroke="white"
-                strokeWidth="2"
-              />
-            );
-          })}
-        </svg>
+      <div className="w-full h-80 mb-8">
+        <ResponsiveContainer width="100%" height="100%">
+          <RechartsPieChart>
+            <Pie
+              data={chartData}
+              cx="50%"
+              cy="50%"
+              innerRadius={80}
+              outerRadius={140}
+              paddingAngle={3}
+              dataKey="value"
+              stroke="white"
+              strokeWidth={4}
+              startAngle={90}
+              endAngle={450}
+            >
+              {chartData.map((entry, index) => (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={entry.color}
+                  style={{
+                    filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.1))'
+                  }}
+                />
+              ))}
+            </Pie>
+            <Tooltip content={<CustomTooltip />} />
+          </RechartsPieChart>
+        </ResponsiveContainer>
       </div>
       
       {/* Legend */}
-      <div className="space-y-3">
-        {data.map((item, index) => (
-          <div key={index} className="flex items-center">
+      <div className="space-y-5">
+        {chartData.map((item, index) => (
+          <div key={index} className="flex items-center justify-center group hover:scale-105 transition-transform duration-200">
             <div 
-              className="w-4 h-4 rounded-full mr-3"
+              className="w-6 h-6 rounded-full mr-4 shadow-md group-hover:shadow-lg transition-shadow duration-200"
               style={{ backgroundColor: item.color }}
             ></div>
-            <span className="text-sm text-gray-700">{item.label}</span>
+            <span className="text-lg text-gray-700 font-semibold group-hover:text-gray-900 transition-colors duration-200">
+              {item.name}
+            </span>
+            <span className="ml-3 text-xl font-bold text-gray-800 group-hover:text-black transition-colors duration-200">
+              {item.value}
+            </span>
           </div>
         ))}
       </div>

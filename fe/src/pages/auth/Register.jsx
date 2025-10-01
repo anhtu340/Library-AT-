@@ -5,10 +5,7 @@ const Register = ({ onSwitchToLogin }) => {
   return (
     <div className="min-h-screen flex w-full">
       <div className="flex-1 bg-black rounded-r-8xl flex flex-col items-center justify-center p-8">
-        <Logo className="text-white mb-6" />
-        <h2 className="text-3xl font-bold text-white text-center mb-4">
-          Thư viện Anh Tú
-        </h2>
+        <Logo className="mb-6" />
         <p className="text-white text-center mb-8">
           Đã có mật khẩu? Đăng nhập ngay
         </p>
@@ -24,7 +21,7 @@ const Register = ({ onSwitchToLogin }) => {
         <div className="w-full max-w-2xl">
           <div className="flex items-center mb-4">
             <h1 className="text-3xl font-bold text-black mr-4">Đăng ký</h1>
-            <Logo className="text-black" />
+            <Logo />
           </div>
           <p className="text-gray-500 mb-8">Cung cấp thông tin để đăng ký</p>
           

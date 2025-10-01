@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import AuthPage from './pages/auth/AuthPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import LibrarianLayout from './pages/librarian/LibrarianLayout'
+import BookBorrowPage from './pages/borrower/BookBorrowPage'
+import BorrowedBooksPage from './pages/borrower/BorrowedBooksPage'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('auth')
@@ -14,6 +16,10 @@ function App() {
       setCurrentPage('admin')
     } else if (path === '/librarian' || path === '/librarian/') {
       setCurrentPage('librarian')
+    } else if (path === '/borrow' || path === '/borrow/') {
+      setCurrentPage('borrow')
+    } else if (path === '/borrower/borrowed-books' || path === '/borrower/borrowed-books/') {
+      setCurrentPage('borrowed-books')
     } else {
       setCurrentPage('auth')
     }
@@ -26,6 +32,10 @@ function App() {
       window.history.pushState({}, '', '/admin')
     } else if (page === 'librarian') {
       window.history.pushState({}, '', '/librarian')
+    } else if (page === 'borrow') {
+      window.history.pushState({}, '', '/borrow')
+    } else if (page === 'borrowed-books') {
+      window.history.pushState({}, '', '/borrower/borrowed-books')
     } else {
       window.history.pushState({}, '', '/')
     }
@@ -40,8 +50,12 @@ function App() {
         <AuthPage onLogin={() => navigateTo('admin')} />
       ) : currentPage === 'admin' ? (
         <AdminLayout onLogout={() => navigateTo('auth')} />
-      ) : (
+      ) : currentPage === 'librarian' ? (
         <LibrarianLayout onLogout={() => navigateTo('auth')} />
+      ) : currentPage === 'borrowed-books' ? (
+        <BorrowedBooksPage />
+      ) : (
+        <BookBorrowPage />
       )}
     </div>
   )

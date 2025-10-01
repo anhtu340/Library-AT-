@@ -14,10 +14,7 @@ const ForgotPassword = ({ onBack, onSendOTP }) => {
     <div className="min-h-screen flex w-full">
       {/* Left Panel - Dark */}
       <div className="flex-1 bg-black rounded-r-8xl flex flex-col items-center justify-center p-8">
-        <Logo className="text-white mb-6" />
-        <h2 className="text-3xl font-bold text-white text-center mb-4">
-          Thư viện Anh Tú
-        </h2>
+        <Logo className="mb-6" />
         <p className="text-white text-center text-sm leading-relaxed">
           "Cổng thông tin và mượn sách điện tử thông minh, hiện đại"
         </p>

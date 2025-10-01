@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import BorrowedBookDetailsModal from '../../components/modals/BorrowedBookDetailsModal';
 import OverdueBookDetailsModal from '../../components/modals/OverdueBookDetailsModal';
+import BorrowedBooksTable from '../../components/books/BorrowedBooksTable';
 
 const BorrowedBooks = () => {
   const [activeTab, setActiveTab] = useState('borrowed');
@@ -9,43 +10,31 @@ const BorrowedBooks = () => {
   const [showOverdueModal, setShowOverdueModal] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
 
-  // Dữ liệu mẫu cho sách đang mượn
-  const borrowedBooks = [
-    { id: 1, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 2, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 3, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 4, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 5, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 6, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 7, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 8, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 9, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 10, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 11, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-    { id: 12, ticketId: '001', borrowerId: '1', quantity: '02 Cuốn', dueDate: '13-03-2025', currentDate: '29/09/2025' },
-  ];
+  // Generate more sample data for pagination testing
+  const borrowedBooks = Array.from({ length: 50 }, (_, i) => ({
+    id: i + 1,
+    ticketId: `00${String(i + 1).padStart(2, '0')}`,
+    borrowerId: String(i + 1),
+    borrowerName: `Nguyễn Văn ${String.fromCharCode(65 + (i % 26))}`,
+    quantity: `${String(Math.floor(Math.random() * 5) + 1).padStart(2, '0')} Cuốn`,
+    dueDate: `${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}-2025`,
+    currentDate: '29/09/2025',
+    avatarUrl: `https://i.pravatar.cc/40?img=${(i % 70) + 1}` // Random user avatars
+  }));
 
-  // Dữ liệu mẫu cho sách quá hạn
-  const overdueBooks = [
-    { id: 1, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 2, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 3, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 4, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 5, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 6, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 7, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 8, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 9, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 10, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 11, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-    { id: 12, ticketId: '002', borrowerId: '2', quantity: '01 Cuốn', dueDate: '15-03-2025', currentDate: '29/09/2025' },
-  ];
+  // Generate more sample data for overdue books
+  const overdueBooks = Array.from({ length: 30 }, (_, i) => ({
+    id: i + 1,
+    ticketId: `00${String(i + 51).padStart(2, '0')}`,
+    borrowerId: String(i + 51),
+    borrowerName: `Trần Thị ${String.fromCharCode(65 + (i % 26))}`,
+    quantity: `${String(Math.floor(Math.random() * 3) + 1).padStart(2, '0')} Cuốn`,
+    dueDate: `${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}-2024`,
+    currentDate: '29/09/2025',
+    avatarUrl: `https://i.pravatar.cc/40?img=${((i + 50) % 70) + 1}` // Random user avatars
+  }));
 
-  const handleViewDetails = (bookId) => {
-    const ticket = activeTab === 'borrowed' 
-      ? borrowedBooks.find(book => book.id === bookId)
-      : overdueBooks.find(book => book.id === bookId);
-    
+  const handleViewDetails = (ticket) => {
     setSelectedTicket(ticket);
     
     if (activeTab === 'borrowed') {
@@ -122,11 +111,13 @@ const BorrowedBooks = () => {
           <BorrowedBooksTable 
             books={filteredBorrowedBooks} 
             onViewDetails={handleViewDetails}
+            title="Sách đang mượn"
           />
         ) : (
-          <OverdueBooksTable 
+          <BorrowedBooksTable 
             books={filteredOverdueBooks} 
             onViewDetails={handleViewDetails}
+            title="Sách quá hạn"
           />
         )}
       </div>
@@ -153,144 +144,5 @@ const BorrowedBooks = () => {
   );
 };
 
-// Component cho bảng sách đang mượn
-const BorrowedBooksTable = ({ books, onViewDetails }) => {
-  return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID phiếu
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID người mượn
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Số lượng
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Hạn trả sách
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày hiện tại
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Xem chi tiết
-            </th>
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {books.map((book) => (
-            <tr key={book.id} className="hover:bg-gray-50">
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.ticketId}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.borrowerId}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.quantity}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.dueDate}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.currentDate}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button
-                  onClick={() => onViewDetails(book.id)}
-                  className="text-gray-600 hover:text-gray-900 transition-colors"
-                  title="Xem chi tiết"
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM3 16a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"/>
-                  </svg>
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      
-      {books.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          Không có sách đang mượn nào
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Component cho bảng sách quá hạn
-const OverdueBooksTable = ({ books, onViewDetails }) => {
-  return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID phiếu
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID người mượn
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Số lượng
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Hạn trả sách
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày hiện tại
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Xem chi tiết
-            </th>
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {books.map((book) => (
-            <tr key={book.id} className="hover:bg-gray-50">
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.ticketId}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.borrowerId}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.quantity}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.dueDate}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.currentDate}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button
-                  onClick={() => onViewDetails(book.id)}
-                  className="text-gray-600 hover:text-gray-900 transition-colors"
-                  title="Xem chi tiết"
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zM3 16a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"/>
-                  </svg>
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      
-      {books.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          Không có sách quá hạn nào
-        </div>
-      )}
-    </div>
-  );
-};
 
 export default BorrowedBooks;

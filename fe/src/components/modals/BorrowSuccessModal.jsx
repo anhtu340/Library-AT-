@@ -5,47 +5,48 @@ const BorrowSuccessModal = ({ isOpen, onClose, ticketData }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-gray-200 rounded-2xl shadow-xl max-w-md w-full mx-4">
-        {/* Modal Content */}
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h2 className="text-xl font-bold text-gray-900 text-center">
+            Mượn sách thành công !
+          </h2>
+        </div>
+
+        {/* Content */}
         <div className="p-6">
-          {/* Title */}
-          <div className="text-center mb-6">
-            <h2 className="text-xl font-bold text-black">Cho mượn sách thành công !</h2>
-          </div>
-
-          {/* Content Box */}
-          <div className="bg-gray-100 rounded-lg p-4 mb-6">
-            <div className="grid grid-cols-2 gap-4">
-              {/* Left Column */}
-              <div className="space-y-4">
-                <div>
-                  <div className="text-sm text-black mb-1">ID phiếu</div>
-                  <div className="text-sm font-bold text-black">{ticketData?.ticketIds || '1,3,4,5'}</div>
-                </div>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-4">
-                <div>
-                  <div className="text-sm text-black mb-1">Tổng:</div>
-                  <div className="text-sm font-bold text-black">{ticketData?.total || '04 phiếu'}</div>
-                </div>
-                <div>
-                  <div className="text-sm text-black mb-1">Ngày trả:</div>
-                  <div className="text-sm font-bold text-black">{ticketData?.returnDate || '30 - 12 - 2025'}</div>
-                </div>
+          <div className="space-y-4">
+            <div className="text-center">
+              {/* Success Icon */}
+              <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
               </div>
             </div>
-          </div>
 
-          {/* Button */}
-          <div className="flex justify-center">
-            <button
-              onClick={onClose}
-              className="px-8 py-2 bg-black text-white rounded-lg font-medium hover:bg-gray-800 transition-colors"
-            >
-              Quay lại
-            </button>
+            {/* Ticket Information */}
+            <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+              <div className="text-sm">
+                <span className="font-medium">ID phiếu:</span> {ticketData?.ticketId || 'N/A'}
+              </div>
+              <div className="text-sm">
+                <span className="font-medium">Tổng:</span> {ticketData?.total || 'N/A'}
+              </div>
+              <div className="text-sm">
+                <span className="font-medium">Ngày trả:</span> {ticketData?.returnDate || 'N/A'}
+              </div>
+            </div>
+
+            {/* Action Button */}
+            <div className="flex justify-center">
+              <button
+                onClick={onClose}
+                className="px-8 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                Quay lại
+              </button>
+            </div>
           </div>
         </div>
       </div>

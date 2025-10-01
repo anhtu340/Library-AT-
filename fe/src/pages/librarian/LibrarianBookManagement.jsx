@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import BookTable from '../../components/books/BookTable';
+import BookTableWithPagination from '../../components/books/BookTableWithPagination';
 import AddBookModal from '../../components/modals/AddBookModal';
 import UpdateBookModal from '../../components/modals/UpdateBookModal';
 import ViewBookDetailsModal from '../../components/modals/ViewBookDetailsModal';
 import ConfirmDeleteModal from '../../components/modals/ConfirmDeleteModal';
+import Pagination from '../../components/ui/Pagination';
 
 const LibrarianBookManagement = () => {
   const [showAddBookModal, setShowAddBookModal] = useState(false);
@@ -12,27 +13,62 @@ const LibrarianBookManagement = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [books, setBooks] = useState([
-    { id: 1, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 5, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 2, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 3, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 3, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 2, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 4, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 4, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 5, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 1, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 6, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 6, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 7, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 3, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 8, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 2, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 9, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 4, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 10, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 1, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 11, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: true, quantity: 5, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-    { id: 12, name: 'Đắc nhân tâm', genre: 'Tâm lý', language: 'Việt', available: false, quantity: 3, author: 'Dale Carnegie', publisher: 'NXB Trẻ', savedBy: 'Nguyễn Văn A (Thủ thư)' },
-  ]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  // Generate more sample data for pagination testing
+  const [books, setBooks] = useState(() => {
+    const genres = ['Tâm lý', 'Phiêu lưu', 'Truyện tranh', 'Lãng mạn', 'Giáo dục', 'Khoa học', 'Lịch sử', 'Văn học'];
+    const languages = ['Việt', 'Anh', 'Pháp', 'Nhật'];
+    const bookNames = [
+      'Đắc nhân tâm', 'Nhà giả kim', 'Doremon', 'Bridgerton', 'Hibernate Core',
+      'Harry Potter', 'Lord of the Rings', 'Game of Thrones', 'The Great Gatsby',
+      'To Kill a Mockingbird', '1984', 'Pride and Prejudice', 'The Catcher in the Rye',
+      'The Hobbit', 'Chronicles of Narnia', 'The Alchemist', 'Sapiens', 'Atomic Habits',
+      'Thinking Fast and Slow', 'The Lean Startup', 'Good to Great', 'The 7 Habits',
+      'Rich Dad Poor Dad', 'The Power of Now', 'The Secret', 'The Four Agreements',
+      'The 5 Love Languages', 'The Art of War', 'Sun Tzu', 'The Prince', 'Meditations',
+      'The Republic', 'The Odyssey', 'The Iliad', 'Don Quixote', 'Les Misérables',
+      'War and Peace', 'Anna Karenina', 'Crime and Punishment', 'The Brothers Karamazov',
+      'One Hundred Years of Solitude', 'Love in the Time of Cholera', 'The Old Man and the Sea',
+      'For Whom the Bell Tolls', 'The Sun Also Rises', 'A Farewell to Arms', 'The Great Gatsby',
+      'Tender Is the Night', 'This Side of Paradise', 'The Beautiful and Damned'
+    ];
+    const authors = ['Dale Carnegie', 'Paulo Coelho', 'J.K. Rowling', 'J.R.R. Tolkien', 'F. Scott Fitzgerald'];
+    const publishers = ['NXB Trẻ', 'NXB Kim Đồng', 'NXB Văn học', 'NXB Hội nhà văn', 'NXB Giáo dục'];
+    
+    return Array.from({ length: 50 }, (_, i) => {
+      const totalQuantity = Math.floor(Math.random() * 10) + 1;
+      const borrowedQuantity = Math.floor(Math.random() * totalQuantity);
+      const availableQuantity = totalQuantity - borrowedQuantity;
+      
+      return {
+        id: i + 1,
+        name: bookNames[i % bookNames.length] + (i > bookNames.length - 1 ? ` ${Math.floor(i / bookNames.length) + 1}` : ''),
+        genre: genres[i % genres.length],
+        language: languages[i % languages.length],
+        available: availableQuantity > 0,
+        quantity: totalQuantity,
+        totalQuantity: totalQuantity,
+        availableQuantity: availableQuantity,
+        borrowedQuantity: borrowedQuantity,
+        author: authors[i % authors.length],
+        publisher: publishers[i % publishers.length],
+        savedBy: 'Nguyễn Văn A (Thủ thư)',
+        imageUrl: `https://i.pravatar.cc/200?img=${(i % 50) + 1}` // Stable book images
+      };
+    });
+  });
 
   const handleAddBook = (newBook) => {
     const book = {
       id: books.length + 1,
       ...newBook,
       available: true,
-      savedBy: 'Nguyễn Văn A (Thủ thư)'
+      totalQuantity: newBook.totalQuantity || newBook.quantity || 1,
+      availableQuantity: newBook.totalQuantity || newBook.quantity || 1,
+      borrowedQuantity: 0,
+      savedBy: 'Nguyễn Văn A (Thủ thư)',
+      imageUrl: `https://i.pravatar.cc/200?img=${(books.length % 50) + 1}`
     };
     setBooks([...books, book]);
     setShowAddBookModal(false);
@@ -114,7 +150,7 @@ const LibrarianBookManagement = () => {
       </div>
 
       {/* Book Table */}
-      <BookTable
+      <BookTableWithPagination
         books={filteredBooks}
         onEdit={handleEditBook}
         onDelete={handleDeleteBook}

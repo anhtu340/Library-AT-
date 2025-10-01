@@ -54,10 +54,7 @@ const Login = ({ onSwitchToRegister, onForgotPassword, onLoginSuccess }) => {
       </div>
 
       <div className="flex-1 bg-black rounded-l-8xl flex flex-col items-center justify-center p-8">
-        <Logo className="text-white mb-6" />
-        <h2 className="text-3xl font-bold text-white text-center mb-4">
-          Thư viện Anh Tú
-        </h2>
+        <Logo className="mb-6" />
         <p className="text-white text-center mb-8">
           Bạn là người mới? Tạo tài khoản ngay
         </p>
