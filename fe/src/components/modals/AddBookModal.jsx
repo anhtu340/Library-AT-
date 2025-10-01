@@ -5,7 +5,7 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
     name: '',
     language: '',
     genre: '',
-    quantity: ''
+    totalQuantity: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -41,10 +41,10 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
       newErrors.genre = 'Thể loại là bắt buộc';
     }
     
-    if (!formData.quantity.trim()) {
-      newErrors.quantity = 'Số lượng là bắt buộc';
-    } else if (isNaN(formData.quantity) || parseInt(formData.quantity) <= 0) {
-      newErrors.quantity = 'Số lượng phải là số dương';
+    if (!formData.totalQuantity.trim()) {
+      newErrors.totalQuantity = 'Tổng số lượng là bắt buộc';
+    } else if (isNaN(formData.totalQuantity) || parseInt(formData.totalQuantity) <= 0) {
+      newErrors.totalQuantity = 'Tổng số lượng phải là số dương';
     }
 
     setErrors(newErrors);
@@ -56,13 +56,13 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
     
     if (validateForm()) {
       onSubmit(formData);
-      setFormData({ name: '', language: '', genre: '', quantity: '' });
+      setFormData({ name: '', language: '', genre: '', totalQuantity: '' });
       setErrors({});
     }
   };
 
   const handleClose = () => {
-    setFormData({ name: '', language: '', genre: '', quantity: '' });
+    setFormData({ name: '', language: '', genre: '', totalQuantity: '' });
     setErrors({});
     onClose();
   };
@@ -143,16 +143,16 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
               <div>
                 <input
                   type="number"
-                  name="quantity"
-                  value={formData.quantity}
+                  name="totalQuantity"
+                  value={formData.totalQuantity}
                   onChange={handleChange}
-                  placeholder="Số lượng"
+                  placeholder="Tổng số lượng"
                   min="1"
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${
-                    errors.quantity ? 'border-red-500' : 'border-gray-300'
+                    errors.totalQuantity ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
-                {errors.quantity && <p className="text-red-500 text-xs mt-1">{errors.quantity}</p>}
+                {errors.totalQuantity && <p className="text-red-500 text-xs mt-1">{errors.totalQuantity}</p>}
               </div>
             </div>
 

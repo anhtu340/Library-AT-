@@ -2,11 +2,34 @@ import React, { useState } from 'react';
 import Modal from '../../components/ui/Modal';
 import AddLibrarianForm from '../../components/forms/AddLibrarianForm';
 import DeleteLibrarianForm from '../../components/forms/DeleteLibrarianForm';
+import PermissionsTable from '../../components/books/PermissionsTable';
+import EditRoleModal from '../../components/modals/EditRoleModal';
+import UserDetailModal from '../../components/modals/UserDetailModal';
 
 const Permissions = () => {
   const [activeTab, setActiveTab] = useState('add'); // 'add' or 'delete'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showEditRoleModal, setShowEditRoleModal] = useState(false);
+  const [showUserDetailModal, setShowUserDetailModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  // Generate sample librarians data
+  const librarians = Array.from({ length: 50 }, (_, i) => {
+    const roles = ['Admin', 'Librarian', 'User', 'Manager'];
+    const statuses = ['active', 'inactive'];
+    const usernames = ['admin', 'librarian', 'user', 'manager', 'staff', 'member'];
+    
+    return {
+      id: i + 1,
+      name: `Nguyễn Văn ${String.fromCharCode(65 + (i % 26))}`,
+      email: `librarian${i + 1}@library.com`,
+      username: `${usernames[i % usernames.length]}${i + 1}`,
+      role: roles[i % roles.length],
+      status: statuses[Math.floor(Math.random() * statuses.length)],
+      avatarUrl: `https://i.pravatar.cc/40?img=${(i % 70) + 1}` // Random user avatars
+    };
+  });
 
   const handleAddLibrarian = () => {
     setActiveTab('add');
@@ -20,6 +43,34 @@ const Permissions = () => {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+  };
+
+  const handleEditUser = (user) => {
+    setSelectedUser(user);
+    setShowEditRoleModal(true);
+  };
+
+  const handleDetailUser = (user) => {
+    setSelectedUser(user);
+    setShowUserDetailModal(true);
+  };
+
+  const handleSaveRole = async (userId, newRole) => {
+    console.log('Updating role for user:', userId, 'to:', newRole);
+    // Here you would typically make an API call to update the user's role
+    // For now, we'll just close the modal
+    setShowEditRoleModal(false);
+    setSelectedUser(null);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditRoleModal(false);
+    setSelectedUser(null);
+  };
+
+  const handleCloseDetailModal = () => {
+    setShowUserDetailModal(false);
+    setSelectedUser(null);
   };
 
   return (
@@ -114,6 +165,22 @@ const Permissions = () => {
         </div>
       </div>
 
+      {/* Librarians Table */}
+      <div className="mt-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Danh sách thủ thư</h3>
+        <PermissionsTable 
+          librarians={librarians.filter(librarian => 
+            librarian.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            librarian.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            librarian.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            librarian.role.toLowerCase().includes(searchTerm.toLowerCase())
+          )}
+          onDelete={(id) => console.log('Delete librarian:', id)}
+          onEdit={handleEditUser}
+          onDetail={handleDetailUser}
+        />
+      </div>
+
       {/* Modal */}
       <Modal
         isOpen={isModalOpen}
@@ -126,6 +193,21 @@ const Permissions = () => {
           <DeleteLibrarianForm onClose={handleCloseModal} />
         )}
       </Modal>
+
+      {/* Edit Role Modal */}
+      <EditRoleModal
+        isOpen={showEditRoleModal}
+        onClose={handleCloseEditModal}
+        user={selectedUser}
+        onSave={handleSaveRole}
+      />
+
+      {/* User Detail Modal */}
+      <UserDetailModal
+        isOpen={showUserDetailModal}
+        onClose={handleCloseDetailModal}
+        user={selectedUser}
+      />
     </div>
   );
 };

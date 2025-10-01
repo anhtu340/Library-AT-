@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import BorrowSuccessModal from '../../components/modals/BorrowSuccessModal';
 import ReturnSuccessModal from '../../components/modals/ReturnSuccessModal';
+import Pagination from '../../components/ui/Pagination';
 
 const ConfirmBooks = () => {
   const [activeTab, setActiveTab] = useState('return');
@@ -8,6 +9,10 @@ const ConfirmBooks = () => {
   const [showBorrowSuccessModal, setShowBorrowSuccessModal] = useState(false);
   const [showReturnSuccessModal, setShowReturnSuccessModal] = useState(false);
   const [successData, setSuccessData] = useState(null);
+  
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
 
   // Dữ liệu mẫu cho xác nhận mượn sách
   const borrowBooks = [
@@ -61,6 +66,7 @@ const ConfirmBooks = () => {
     }
   };
 
+  // Filter data based on search term
   const filteredBorrowBooks = borrowBooks.filter(book =>
     book.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
     book.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -74,6 +80,20 @@ const ConfirmBooks = () => {
     book.quantity.toLowerCase().includes(searchTerm.toLowerCase()) ||
     book.returnDate.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Get current data based on active tab
+  const currentData = activeTab === 'borrow' ? filteredBorrowBooks : filteredReturnBooks;
+  
+  // Calculate pagination
+  const totalPages = Math.ceil(currentData.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentPageData = currentData.slice(startIndex, endIndex);
+
+  // Reset to first page when search term changes
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeTab]);
 
   return (
     <div className="p-6">
@@ -131,13 +151,24 @@ const ConfirmBooks = () => {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         {activeTab === 'borrow' ? (
           <BorrowConfirmTable 
-            books={filteredBorrowBooks} 
+            books={currentPageData} 
             onConfirm={handleConfirm}
           />
         ) : (
           <ReturnConfirmTable 
-            books={filteredReturnBooks} 
+            books={currentPageData} 
             onConfirm={handleConfirm}
+          />
+        )}
+        
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={currentData.length}
+            itemsPerPage={itemsPerPage}
           />
         )}
       </div>
@@ -184,7 +215,7 @@ const BorrowConfirmTable = ({ books, onConfirm }) => {
               Ngày mượn sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày hiện tại
+              Ngày mượn sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Xác nhận
@@ -254,7 +285,7 @@ const ReturnConfirmTable = ({ books, onConfirm }) => {
               Ngày trả sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày hiện tại
+              Ngày mượn sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Xác nhận

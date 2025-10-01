@@ -32,6 +32,25 @@ const BorrowedBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+          {/* Borrower Info */}
+          <div className="bg-gray-50 p-4 rounded-lg mb-6">
+            <h3 className="text-sm font-medium text-gray-700 mb-3">Thông tin người mượn</h3>
+            <div className="flex items-center space-x-3">
+              <img
+                src={ticketData.avatarUrl || 'https://via.placeholder.com/40x40?text=U'}
+                alt={ticketData.borrowerName || ticketData.borrowerId}
+                className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                onError={(e) => {
+                  e.target.src = 'https://via.placeholder.com/40x40?text=U';
+                }}
+              />
+              <div>
+                <p className="text-sm font-medium text-gray-900">{ticketData.borrowerName || `User ${ticketData.borrowerId}`}</p>
+                <p className="text-xs text-gray-500">ID: {ticketData.borrowerId}</p>
+              </div>
+            </div>
+          </div>
+
           {/* Books Table */}
           <div className="mb-6">
             <div className="overflow-x-auto">
