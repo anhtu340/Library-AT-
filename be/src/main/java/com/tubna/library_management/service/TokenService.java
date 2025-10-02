@@ -14,7 +14,6 @@ import java.time.Duration;
 @Slf4j
 public class TokenService {
     private final StringRedisTemplate redisTemplate;
-    private final CacheManager cacheManager;
 
     public void cacheAccessToken(String jti, Long ttlSecond) {
         redisTemplate.opsForValue().set(CacheConfig.BLACKLIST_PREFIX + ":" + jti, "blacklisted", Duration.ofSeconds(ttlSecond));

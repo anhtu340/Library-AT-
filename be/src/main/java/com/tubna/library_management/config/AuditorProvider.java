@@ -1,7 +1,7 @@
 package com.tubna.library_management.config;
 
 
-import com.iamdvh.basecode.model.Profile;
+import com.tubna.library_management.model.Profile;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,7 +17,7 @@ public class AuditorProvider implements AuditorAware<String> {
                 .map(authentication -> {
                     Object principal = authentication.getPrincipal();
                     if (principal instanceof Profile profile) {
-                        return String.join("|", profile.getUsername(), profile.getFullName());
+                        return profile.getFullName();
                     } else {
                         // Fallback nếu cần (anonymous hoặc các loại khác)
                         return "anonymous";

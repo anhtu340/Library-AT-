@@ -1,6 +1,9 @@
 package com.tubna.library_management.repository.jdbc;
 
 import com.google.common.base.CaseFormat;
+import com.tubna.library_management.model.base.PageData;
+import com.tubna.library_management.model.req.PageSearchReq;
+import com.tubna.library_management.model.res.PageSearchRes;
 import org.apache.commons.text.StringSubstitutor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -8,9 +11,6 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import vn.teca.pdam.system.model.base.PageData;
-import vn.teca.pdam.system.model.request.PageSearchRequest;
-import vn.teca.pdam.system.model.response.PageSearchResponse;
 
 import java.util.*;
 
@@ -80,7 +80,7 @@ public class BaseRepositoryJdbc {
     }
 
     // ===== Paging =====
-    public <T extends PageSearchResponse> PageData<T> toPageData(int size, List<T> data) {
+    public <T extends PageSearchRes> PageData<T> toPageData(int size, List<T> data) {
         var pageData = new PageData<T>();
         if (data == null || data.isEmpty()) {
             pageData.setData(List.of());
@@ -101,7 +101,7 @@ public class BaseRepositoryJdbc {
     }
 
 
-    protected Map<String, Object> initPageableCriteria(PageSearchRequest request) {
+    protected Map<String, Object> initPageableCriteria(PageSearchReq request) {
         Map<String, Object> criteria = new HashMap<>();
         int page = Math.max(0, request.getPage());
         int size = Math.max(1, request.getSize());

@@ -25,9 +25,6 @@ public class JwtConfig {
     @Value("${jwt.key.private}")
     private RSAPrivateKey privateKey;
 
-    @Value("${sso.vneid.issuer-uri}")
-    private String issuerUri;
-
     @Bean
     JwtDecoder jwtDecoder() {
         return NimbusJwtDecoder.withPublicKey(publicKey).build();
@@ -38,11 +35,6 @@ public class JwtConfig {
         JWK jwk = new RSAKey.Builder(publicKey).privateKey(privateKey).build();
         JWKSource<SecurityContext> jwks = new ImmutableJWKSet<>(new JWKSet(jwk));
         return new NimbusJwtEncoder(jwks);
-    }
-
-    @Bean
-    public JwtDecoder ssoJwtDecoder() {
-        return JwtDecoders.fromIssuerLocation(issuerUri);
     }
 
     @Bean
