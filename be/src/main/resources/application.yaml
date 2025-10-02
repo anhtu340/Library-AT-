@@ -17,9 +17,9 @@ spring:
       initial-pool-size: 1
       min-pool-size: 1
       max-pool-size: 5
-    url: jdbc:oracle:thin:@172.16.10.86:1521:VNEIDDB
-    username: VNEID_CONGRESS_UBKT
-    password: VNEID_CONGRESS_UBKT
+    url: ${DBMS_URL}
+    username: ${DBMS_USERNAME}
+    password: ${DBMS_PASSWORD}
 
 logging:
   file:
