@@ -3,10 +3,13 @@ package com.tubna.library_management.util;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.SneakyThrows;
+
+import java.util.Map;
 
 public final class JacksonUtil {
     private final ObjectMapper objectMapper;
@@ -36,5 +39,10 @@ public final class JacksonUtil {
     @SneakyThrows
     public static String objectToString(Object obj) {
         return SingletonHelper.INSTANCE.objectMapper.writeValueAsString(obj);
+    }
+
+    @SneakyThrows
+    public static JsonNode mapToJsonNode(Map<String,String> map) {
+        return SingletonHelper.INSTANCE.objectMapper.readTree(map.toString());
     }
 }

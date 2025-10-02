@@ -13,9 +13,13 @@ import java.util.ArrayList;
 public class Profile extends User {
     private long id;
 
-    private String username;
-
     private String fullName;
+
+    private String email;
+
+    private String phoneNumber;
+
+    private String role;
 
     private Integer active;
 
