@@ -3,8 +3,8 @@ package com.tubna.library_management.handler;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.grpc.Metadata;
-import io.grpc.StatusRuntimeException;
+import com.tubna.library_management.config.MessageTemplate;
+import com.tubna.library_management.model.base.CommonResponse;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +23,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import vn.teca.pdam.system.config.MessageTemplate;
-import vn.teca.pdam.system.model.base.CommonResponse;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -117,20 +115,20 @@ public class RestExceptionAdvice extends ResponseEntityExceptionHandler {
                 .build();
     }
 
-    @ExceptionHandler(StatusRuntimeException.class)
-    public CommonResponse handleStatusRuntime(StatusRuntimeException ex) {
-        var key = Metadata.Key.of("detail", Metadata.ASCII_STRING_MARSHALLER);
-        var detail = Objects.nonNull(ex.getTrailers()) && ex.getTrailers().containsKey(key)
-                ? Optional.ofNullable(ex.getTrailers().get(key)).orElse("")
-                : ex.getStatus().getDescription();
-
-        log.error("{}{}", ex.getMessage(), StringUtils.isNotBlank(detail) ? ": " + detail : "");
-        return CommonResponse.builder()
-                .statusCode(0)
-                .message(messageService.msg("error.system"))
-                .timestamp(Instant.now())
-                .build();
-    }
+//    @ExceptionHandler(StatusRuntimeException.class)
+//    public CommonResponse handleStatusRuntime(StatusRuntimeException ex) {
+//        var key = Metadata.Key.of("detail", Metadata.ASCII_STRING_MARSHALLER);
+//        var detail = Objects.nonNull(ex.getTrailers()) && ex.getTrailers().containsKey(key)
+//                ? Optional.ofNullable(ex.getTrailers().get(key)).orElse("")
+//                : ex.getStatus().getDescription();
+//
+//        log.error("{}{}", ex.getMessage(), StringUtils.isNotBlank(detail) ? ": " + detail : "");
+//        return CommonResponse.builder()
+//                .statusCode(0)
+//                .message(messageService.msg("error.system"))
+//                .timestamp(Instant.now())
+//                .build();
+//    }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public CommonResponse handleOptimisticLockingFailure(OptimisticLockingFailureException ex) {

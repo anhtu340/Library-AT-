@@ -1,6 +1,7 @@
 package com.tubna.library_management.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.tubna.library_management.model.entity.UserEntity;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.security.core.userdetails.User;
@@ -19,11 +20,17 @@ public class Profile extends User {
 
     private String phoneNumber;
 
-    private String role;
+    private Boolean status;
 
-    private Integer active;
 
-    private boolean admin;
+    public Profile(UserEntity user) {
+        super(user.getEmail(), "",true,true,true,true, new ArrayList<>());
+        this.email = user.getEmail();
+        this.phoneNumber = user.getPhoneNumber();
+        this.email = user.getEmail();
+        this.fullName = user.getFirstName() + " " + user.getLastName();
+        this.status = user.getStatus();
+    }
 
     // fallback anonymous
     public Profile() {

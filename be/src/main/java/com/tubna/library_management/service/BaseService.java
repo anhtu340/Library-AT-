@@ -1,5 +1,7 @@
 package com.tubna.library_management.service;
 
+import com.tubna.library_management.config.MessageTemplate;
+import com.tubna.library_management.model.Profile;
 import jakarta.security.auth.message.AuthException;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -7,9 +9,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import vn.teca.pdam.system.config.MessageTemplate;
-import vn.teca.pdam.system.model.ProfileCitizen;
-import vn.teca.pdam.system.model.ProfileOfficer;
 
 @Slf4j
 @Service
@@ -25,18 +24,9 @@ public class BaseService {
     }
 
     @SneakyThrows
-    protected ProfileOfficer getLoggedUserOfficer() {
+    protected Profile getLoggedUserOfficer() {
         try {
-            return (ProfileOfficer) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        } catch (Exception ex) {
-            throw new AuthException(msg("error.authen"));
-        }
-    }
-
-    @SneakyThrows
-    protected ProfileCitizen getLoggedUserCitizen() {
-        try {
-            return (ProfileCitizen) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return (Profile) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         } catch (Exception ex) {
             throw new AuthException(msg("error.authen"));
         }

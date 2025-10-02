@@ -35,10 +35,12 @@
         <oracle.version>23.7.0.25.01</oracle.version>
         <jwt.version>4.4.0</jwt.version>
         <guava.version>33.4.0-jre</guava.version>
-        <msgpack.version>0.9.9</msgpack.version>
+        <msgpack.version>0.9.8</msgpack.version>
         <common-text.version>1.12.0</common-text.version>
         <springdoc.version>2.8.5</springdoc.version>
         <modelmapper.version>3.2.0</modelmapper.version>
+        <guava.version>33.4.0-jre</guava.version>
+        <common-text.version>1.12.0</common-text.version>
     </properties>
     <dependencies>
         <!--Start spring starters-->
@@ -117,7 +119,18 @@
         <dependency>
             <groupId>org.msgpack</groupId>
             <artifactId>jackson-dataformat-msgpack</artifactId>
-            <version>0.9.9</version>
+            <version>${msgpack.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>${common-text.version}</version>
         </dependency>
         <!-- End tools -->
 

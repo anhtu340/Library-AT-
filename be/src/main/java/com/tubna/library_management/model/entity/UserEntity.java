@@ -22,7 +22,8 @@ public class UserEntity {
     private String phoneNumber;
     private String password;
     private String roleCode;
-    private boolean status;
+    private String avtUrl;
+    private Boolean status;
     private Date createdAt;
     private Date modifiedAt;
 }

@@ -17,10 +17,16 @@ spring:
       initial-pool-size: 1
       min-pool-size: 1
       max-pool-size: 5
-    url: ${DBMS_URL}
-    username: ${DBMS_USERNAME}
-    password: ${DBMS_PASSWORD}
-
+    url: jdbc:oracle:thin:@//localhost:1521/XEPDB1
+    username: LIBRARY_MANAGEMENT
+    password: LIBRARY_MANAGEMENT
+jwt:
+  issuer: TUBNA
+  key:
+    private: classpath:jwt.priv
+    public: classpath:jwt.pub
+  expiration:
+    second: 31000000
 logging:
   file:
     path: /var/log

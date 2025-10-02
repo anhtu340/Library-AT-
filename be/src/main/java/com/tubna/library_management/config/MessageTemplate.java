@@ -10,7 +10,7 @@ public class MessageTemplate {
     private final MessageSource messageSource;
 
     public MessageTemplate(MessageSource messageSource) {
-        this.ageSource = messageSource;
+        this.messageSource = messageSource;
     }
 
     public String msg(String code) {

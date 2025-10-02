@@ -62,7 +62,7 @@ public class AuthService extends BaseService{
             // Convert to entity
             UserEntity entity = dto(req, UserEntity.class);
             entity.setPassword(passwordEncoder.encode(req.getPassword()));
-            entity.setRoleCode(RoleEnum.USER.getName());
+            entity.setRoleCode(RoleEnum.USER.name());
             entity.setStatus(true);
             // Save
             userRepository.save(entity);
