@@ -1,4 +1,4 @@
-package com.tubna.library_management.model.req;
+package com.tubna.library_management.model.req.auth;
 
 import lombok.Getter;
 import lombok.Setter;

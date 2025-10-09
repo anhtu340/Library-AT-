@@ -3,12 +3,9 @@ package com.tubna.library_management.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.tubna.library_management.model.base.CommonResponse;
-import com.tubna.library_management.model.req.LoginReq;
-import com.tubna.library_management.model.req.RegisterReq;
 import com.tubna.library_management.service.AuthService;
 import com.tubna.library_management.util.JacksonUtil;
 import com.tubna.library_management.util.JsonNodeUtil;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

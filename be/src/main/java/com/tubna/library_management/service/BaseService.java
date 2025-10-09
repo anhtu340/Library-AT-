@@ -24,7 +24,7 @@ public class BaseService {
     }
 
     @SneakyThrows
-    protected Profile getLoggedUserOfficer() {
+    protected Profile getLoggedUser() {
         try {
             return (Profile) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         } catch (Exception ex) {

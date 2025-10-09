@@ -149,6 +149,13 @@
             <optional>true</optional>
         </dependency>
         <!-- End lombok -->
+
+        <!-- Start cache -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+        <!-- End cache -->
     </dependencies>
 
     <build>

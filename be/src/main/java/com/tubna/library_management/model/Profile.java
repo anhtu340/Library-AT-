@@ -25,6 +25,7 @@ public class Profile extends User {
 
     public Profile(UserEntity user) {
         super(user.getEmail(), "",true,true,true,true, new ArrayList<>());
+        this.id = user.getId();
         this.email = user.getEmail();
         this.phoneNumber = user.getPhoneNumber();
         this.email = user.getEmail();
