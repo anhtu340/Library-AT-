@@ -72,8 +72,7 @@ public class BookJdbc extends BaseRepositoryJdbc {
         c.clauses().add("bu.USER_ID=" + userId);
         // Điều kiện cố định đưa chung vào list để criteriaBuilder tự thêm WHERE/AND
         if (request.getIsBorrow()) {
-//            c.clauses().add("bu.STATUS IN ('2', '3')");
-            c.clauses().add("bu.STATUS=2");
+            c.clauses().add("bu.STATUS IN ('2', '3')");
         } else {
             c.clauses().add("bu.STATUS=4");
         }
@@ -86,9 +85,9 @@ public class BookJdbc extends BaseRepositoryJdbc {
                         b.CATEGORY                                           AS category,
                         b.IMG_URL                                            AS imgUrl,
                         bu.QUANTITY                                          AS quantity,
-                        to_char(bu.CREATED_AT, 'DD-MM-YYY')                  AS borrowAt,
-                        to_char(bu.EXPECTED_RETURN_AT, 'DD-MM-YYY')          AS expectedReturnAt,
-                        to_char(bu.RETURNED_AT, 'DD-MM-YYY')                 AS returnedAt,
+                        to_char(bu.CREATED_AT, 'DD-MM-YYYY')                  AS borrowAt,
+                        to_char(bu.EXPECTED_RETURN_AT, 'DD-MM-YYYY')          AS expectedReturnAt,
+                        to_char(bu.RETURNED_AT, 'DD-MM-YYYY')                 AS returnedAt,
                         bu.STATUS                                            AS status,
                         COUNT(*) OVER()                                      AS total
                 FROM BOOK_USER bu
