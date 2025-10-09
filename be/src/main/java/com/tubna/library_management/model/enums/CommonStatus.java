@@ -5,6 +5,9 @@ import lombok.Getter;
 
 public enum CommonStatus {
     ACTIVE(1, "Hoạt động"),
+    BORROWED(2, "Đang mươn"),
+    RETURN_REQUESTED(3, "Gửi yêu cầu trả sách"),
+    RETURNED(4, "Đã trả"),
     INACTIVE(0, "Không hoạt động");
 
     @Getter
