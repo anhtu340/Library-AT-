@@ -5,9 +5,11 @@ import com.tubna.library_management.model.req.book.BookBorrowSearchReq;
 import com.tubna.library_management.model.req.book.BookSearchReq;
 import com.tubna.library_management.model.res.book.ListBookBorrowRes;
 import com.tubna.library_management.model.res.book.ListBookRes;
+import com.tubna.library_management.model.res.book.PreBookBorrowRes;
 import com.tubna.library_management.util.DataConvertUtil;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -101,4 +103,19 @@ public class BookJdbc extends BaseRepositoryJdbc {
         return toPageData(request.getSize(), data);
     }
 
+    public List<PreBookBorrowRes> getListPreBorrow( Long userId) {
+        String query = """
+                SELECT  b.ID                                                 AS id,
+                        b.NAME                                               AS name,
+                        b.CATEGORY                                           AS category,
+                        b.LANGUAGE                                           AS language
+                FROM BOOK_USER bu
+                JOIN BOOK b ON bu.BOOK_ID = b.ID
+                JOIN SYS_USER u ON bu.USER_ID = u.ID
+                WHERE u.ID = :userId AND bu.STATUS = 5
+                ORDER BY b.ID ASC
+                """;
+
+        return findList(query, Map.of("userId", userId), PreBookBorrowRes.class);
+    }
 }
