@@ -2,10 +2,7 @@ package com.tubna.library_management.controller;
 
 
 import com.tubna.library_management.model.base.CommonResponse;
-import com.tubna.library_management.model.req.book.BookBorrowSearchReq;
-import com.tubna.library_management.model.req.book.BookReq;
-import com.tubna.library_management.model.req.book.BookSearchReq;
-import com.tubna.library_management.model.req.book.BorrowReq;
+import com.tubna.library_management.model.req.book.*;
 import com.tubna.library_management.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,13 +39,35 @@ public class BookController {
         return bookService.delete(id);
     }
 
-    @GetMapping("/get-list-borrow")
-    public CommonResponse<?> listBorrow(@RequestBody BookBorrowSearchReq req) {
-        return bookService.listBorrow(req);
+    @PostMapping("/pre-borrow")
+    public CommonResponse<?> preBorrow(@RequestBody BaseReq req) {
+        return bookService.preBorrow(req);
+    }
+
+    @GetMapping("/pre-borrow/list")
+    public CommonResponse<?> preBorrow() {
+        return bookService.preBorrowList();
+    }
+
+    @DeleteMapping("/pre-borrow/{id}")
+    public CommonResponse<?> deletePreBorrow(@PathVariable("id") Long id) {
+        return bookService.deletePreBorrow(id);
     }
 
     @PostMapping("/borrow")
     public CommonResponse<?> borrow(@RequestBody BorrowReq req) {
         return bookService.borrow(req);
     }
+
+    @GetMapping("/borrow/list")
+    public CommonResponse<?> listBorrow(@RequestBody BookBorrowSearchReq req) {
+        return bookService.listBorrow(req);
+    }
+
+    @PostMapping("/return")
+    public CommonResponse<?> returnBook(@RequestBody BaseReq req) {
+        return bookService.returnBook(req.getId());
+    }
+
+
 }

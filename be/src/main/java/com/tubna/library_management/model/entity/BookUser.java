@@ -24,6 +24,9 @@ public class BookUser {
     @Column(name = "ID", nullable = false)
     private Long id;
 
+    @Column(name = "CODE")
+    private String code;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.RESTRICT)

@@ -14,8 +14,8 @@ public class ListBookBorrowRes extends PageSearchRes {
     private Long id;
     private String name;
     private String imgUrl;
-    private Integer quantity;
-    private Date borrowAt;
-    private Date expectedReturnAt;
+    private String quantity;
+    private String borrowAt;
+    private String expectedReturnAt;
     private String status;
 }

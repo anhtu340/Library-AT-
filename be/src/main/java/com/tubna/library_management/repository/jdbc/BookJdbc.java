@@ -5,9 +5,11 @@ import com.tubna.library_management.model.req.book.BookBorrowSearchReq;
 import com.tubna.library_management.model.req.book.BookSearchReq;
 import com.tubna.library_management.model.res.book.ListBookBorrowRes;
 import com.tubna.library_management.model.res.book.ListBookRes;
+import com.tubna.library_management.model.res.book.PreBookBorrowRes;
 import com.tubna.library_management.util.DataConvertUtil;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -69,11 +71,18 @@ public class BookJdbc extends BaseRepositoryJdbc {
                         helperString(request.getAuthorName()), this::helperString);
 
 
-        c.clauses().add("bu.USER_ID=" + userId);
+        if (!request.getIsBorrowingNotUser()) {
+            c.clauses().add("bu.USER_ID=" + userId);
+        }
         // Điều kiện cố định đưa chung vào list để criteriaBuilder tự thêm WHERE/AND
-        if (request.getIsBorrow()) {
-//            c.clauses().add("bu.STATUS IN ('2', '3')");
-            c.clauses().add("bu.STATUS=2");
+        if (request.getIsBorrowing()) {
+            c.clauses().add("bu.STATUS IN ('2', '3')");
+        }
+        if (request.getIsOverdue()) {
+            c.clauses().add("bu.STATUS = 6");
+        }
+        if (request.getIsReturn()) {
+            c.clauses().add("bu.STATUS = 4");
         } else {
             c.clauses().add("bu.STATUS=4");
         }
@@ -86,9 +95,9 @@ public class BookJdbc extends BaseRepositoryJdbc {
                         b.CATEGORY                                           AS category,
                         b.IMG_URL                                            AS imgUrl,
                         bu.QUANTITY                                          AS quantity,
-                        to_char(bu.CREATED_AT, 'DD-MM-YYY')                  AS borrowAt,
-                        to_char(bu.EXPECTED_RETURN_AT, 'DD-MM-YYY')          AS expectedReturnAt,
-                        to_char(bu.RETURNED_AT, 'DD-MM-YYY')                 AS returnedAt,
+                        to_char(bu.CREATED_AT, 'DD-MM-YYYY')                  AS borrowAt,
+                        to_char(bu.EXPECTED_RETURN_AT, 'DD-MM-YYYY')          AS expectedReturnAt,
+                        to_char(bu.RETURNED_AT, 'DD-MM-YYYY')                 AS returnedAt,
                         bu.STATUS                                            AS status,
                         COUNT(*) OVER()                                      AS total
                 FROM BOOK_USER bu
@@ -102,4 +111,19 @@ public class BookJdbc extends BaseRepositoryJdbc {
         return toPageData(request.getSize(), data);
     }
 
+    public List<PreBookBorrowRes> getListPreBorrow(Long userId) {
+        String query = """
+                SELECT  b.ID                                                 AS id,
+                        b.NAME                                               AS name,
+                        b.CATEGORY                                           AS category,
+                        b.LANGUAGE                                           AS language
+                FROM BOOK_USER bu
+                JOIN BOOK b ON bu.BOOK_ID = b.ID
+                JOIN SYS_USER u ON bu.USER_ID = u.ID
+                WHERE u.ID = :userId AND bu.STATUS = 5
+                ORDER BY b.ID ASC
+                """;
+
+        return findList(query, Map.of("userId", userId), PreBookBorrowRes.class);
+    }
 }
