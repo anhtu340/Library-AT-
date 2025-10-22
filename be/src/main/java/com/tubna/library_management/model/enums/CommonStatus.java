@@ -9,6 +9,7 @@ public enum CommonStatus {
     RETURN_REQUESTED(3, "Gửi yêu cầu trả sách"),
     RETURNED(4, "Đã trả"),
     CART(5, "Sản phẩm trong giỏ hàng"),
+    OVERDUE(6, "Quá hạn"),
     INACTIVE(0, "Không hoạt động");
 
     @Getter

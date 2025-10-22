@@ -7,8 +7,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class BookBorrowSearchReq extends PageSearchReq {
-    private Boolean isBorrow;
     private String name;
     private String category;
     private String authorName;
+    private Boolean isReturn;
+    private Boolean isBorrowing;
+    private Boolean isOverdue;
+    private Boolean isBorrowingNotUser;
 }

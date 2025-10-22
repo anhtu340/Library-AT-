@@ -1,7 +1,6 @@
-package com.tubna.library_management.controller;
+package com.tubna.library_management.controller.admin;
 
 import com.tubna.library_management.model.base.CommonResponse;
-import com.tubna.library_management.model.req.auth.RegisterReq;
 import com.tubna.library_management.model.req.user.UserReq;
 import com.tubna.library_management.service.UserService;
 import jakarta.validation.Valid;

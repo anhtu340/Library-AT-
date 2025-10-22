@@ -21,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
@@ -120,6 +119,8 @@ public class BookService extends BaseService {
                     .orElseThrow(() -> new EntityNotFoundException(msg("error.user.not.found", profile.getId())));
             Book book = bookRepository.findById(req.getId())
                     .orElseThrow(() -> new EntityNotFoundException(msg("error.book.not.found", req.getId())));
+            book.setQuantity(book.getQuantity() - 1);
+            bookRepository.save(book);
             BookUser bookUser = BookUser.builder()
                     .book(book)
                     .user(user)
@@ -176,6 +177,38 @@ public class BookService extends BaseService {
         try {
             Profile user = getLoggedUser();
             return CommonResponse.ok(bookJdbc.getListPreBorrow(user.getId()));
+        } catch (Exception e) {
+            return CommonResponse.fail(e.getMessage());
+        }
+    }
+
+    public CommonResponse<?> returnBook(Long id) {
+        try {
+            BookUser entity = bookUserRepository.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException(msg("error.book.pre.borrow.not.found")));
+            entity.setStatus(CommonStatus.RETURN_REQUESTED.getValue());
+            bookUserRepository.save(entity);
+            return CommonResponse.okMessage(msg("success.book.return"));
+        } catch (Exception e) {
+            return CommonResponse.fail(e.getMessage());
+        }
+    }
+
+    public CommonResponse<?> confirmBorrowAndReturn(ConfirmBorrowReturnReq req) {
+        try {
+            BookUser entity = bookUserRepository.findById(req.getId())
+                    .orElseThrow(() -> new EntityNotFoundException(msg("error.book.pre.borrow.not.found")));
+            Book book = entity.getBook();
+            if (req.getIsConfirm()) {
+                entity.setStatus(CommonStatus.BORROWED.getValue());
+                bookRepository.save(book);
+            } else {
+                entity.setStatus(CommonStatus.RETURNED.getValue());
+                book.setQuantity(book.getQuantity() + 1);
+                bookRepository.save(book);
+            }
+            bookUserRepository.save(entity);
+            return CommonResponse.okMessage(msg("success.book.return"));
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
         }

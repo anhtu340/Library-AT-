@@ -71,10 +71,18 @@ public class BookJdbc extends BaseRepositoryJdbc {
                         helperString(request.getAuthorName()), this::helperString);
 
 
-        c.clauses().add("bu.USER_ID=" + userId);
+        if (!request.getIsBorrowingNotUser()) {
+            c.clauses().add("bu.USER_ID=" + userId);
+        }
         // Điều kiện cố định đưa chung vào list để criteriaBuilder tự thêm WHERE/AND
-        if (request.getIsBorrow()) {
+        if (request.getIsBorrowing()) {
             c.clauses().add("bu.STATUS IN ('2', '3')");
+        }
+        if (request.getIsOverdue()) {
+            c.clauses().add("bu.STATUS = 6");
+        }
+        if (request.getIsReturn()) {
+            c.clauses().add("bu.STATUS = 4");
         } else {
             c.clauses().add("bu.STATUS=4");
         }
@@ -103,7 +111,7 @@ public class BookJdbc extends BaseRepositoryJdbc {
         return toPageData(request.getSize(), data);
     }
 
-    public List<PreBookBorrowRes> getListPreBorrow( Long userId) {
+    public List<PreBookBorrowRes> getListPreBorrow(Long userId) {
         String query = """
                 SELECT  b.ID                                                 AS id,
                         b.NAME                                               AS name,

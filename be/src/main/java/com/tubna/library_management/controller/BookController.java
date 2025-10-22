@@ -63,4 +63,11 @@ public class BookController {
     public CommonResponse<?> listBorrow(@RequestBody BookBorrowSearchReq req) {
         return bookService.listBorrow(req);
     }
+
+    @PostMapping("/return")
+    public CommonResponse<?> returnBook(@RequestBody BaseReq req) {
+        return bookService.returnBook(req.getId());
+    }
+
+
 }
