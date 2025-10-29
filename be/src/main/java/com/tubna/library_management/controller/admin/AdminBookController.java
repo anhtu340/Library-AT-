@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/librarian")
+@RequestMapping("/admin")
 @RequiredArgsConstructor
 public class BookController {
     private final BookService bookService;
