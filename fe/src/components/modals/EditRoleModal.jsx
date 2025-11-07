@@ -1,25 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from "react";
 
 const EditRoleModal = ({ isOpen, onClose, user, onSave }) => {
-  const [selectedRole, setSelectedRole] = useState(user?.role || '');
+  // Xác định state selectedRole mặc định theo roleCode và sync khi user đổi
+  const [selectedRole, setSelectedRole] = useState(user?.roleCode || "");
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    setSelectedRole(user?.roleCode || "");
+  }, [user]);
+
+  // Map radio theo roleCode; label hiển thị tiếng Việt
   const roles = [
-    { value: 'Admin', label: 'Admin', color: 'purple' },
-    { value: 'Librarian', label: 'Librarian', color: 'blue' },
-    { value: 'Manager', label: 'Manager', color: 'yellow' },
-    { value: 'User', label: 'User', color: 'gray' }
+    { value: "ADMIN", label: "Quản trị viên", color: "purple" },
+    { value: "LIBRARIAN", label: "Thủ thư", color: "blue" },
+    { value: "USER", label: "Người dùng", color: "gray" },
   ];
 
   const handleSave = async () => {
     if (!selectedRole) return;
-    
+
     setIsLoading(true);
     try {
       await onSave(user.id, selectedRole);
       onClose();
     } catch (error) {
-      console.error('Error updating role:', error);
+      console.error("Error updating role:", error);
     } finally {
       setIsLoading(false);
     }
@@ -40,34 +45,43 @@ const EditRoleModal = ({ isOpen, onClose, user, onSave }) => {
           {/* User Info */}
           <div className="mb-6">
             <div className="bg-gray-50 p-4 rounded-lg">
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Thông tin người dùng</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-3">
+                Thông tin người dùng
+              </h3>
               <div className="flex items-center space-x-4 mb-4">
                 <img
-                  src={user.avatarUrl || 'https://via.placeholder.com/48x48?text=U'}
+                  src={
+                    user.avatarUrl || "https://via.placeholder.com/48x48?text=U"
+                  }
                   alt={user.name}
                   className="w-12 h-12 rounded-full object-cover border border-gray-200"
                   onError={(e) => {
-                    e.target.src = 'https://via.placeholder.com/48x48?text=U';
+                    e.target.src = "https://via.placeholder.com/48x48?text=U";
                   }}
                 />
                 <div>
-                  <p className="text-lg font-semibold text-gray-900">{user.name}</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {user.name}
+                  </p>
                   <p className="text-sm text-gray-600">{user.email}</p>
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="text-sm"><span className="font-medium">Username:</span> {user.username}</p>
-                <p className="text-sm"><span className="font-medium">Role hiện tại:</span> 
-                  <span className={`ml-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                    user.role === 'Admin' 
-                      ? 'bg-purple-100 text-purple-800'
-                      : user.role === 'Librarian'
-                      ? 'bg-blue-100 text-blue-800'
-                      : user.role === 'Manager'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-gray-100 text-gray-800'
-                  }`}>
-                    {user.role}
+                <p className="text-sm">
+                  <span className="font-medium">Username:</span> {user.username}
+                </p>
+                <p className="text-sm">
+                  <span className="font-medium">Role hiện tại:</span>
+                  <span
+                    className={`ml-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      user.roleCode === "ADMIN"
+                        ? "bg-purple-100 text-purple-800"
+                        : user.roleCode === "LIBRARIAN"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-gray-100 text-gray-800"
+                    }`}
+                  >
+                    {user.roleName}
                   </span>
                 </p>
               </div>
@@ -81,7 +95,10 @@ const EditRoleModal = ({ isOpen, onClose, user, onSave }) => {
             </label>
             <div className="space-y-2">
               {roles.map((role) => (
-                <label key={role.value} className="flex items-center space-x-3 cursor-pointer">
+                <label
+                  key={role.value}
+                  className="flex items-center space-x-3 cursor-pointer"
+                >
                   <input
                     type="radio"
                     name="role"
@@ -90,15 +107,15 @@ const EditRoleModal = ({ isOpen, onClose, user, onSave }) => {
                     onChange={(e) => setSelectedRole(e.target.value)}
                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
-                  <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
-                    role.color === 'purple' 
-                      ? 'bg-purple-100 text-purple-800'
-                      : role.color === 'blue'
-                      ? 'bg-blue-100 text-blue-800'
-                      : role.color === 'yellow'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-gray-100 text-gray-800'
-                  }`}>
+                  <span
+                    className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
+                      role.color === "purple"
+                        ? "bg-purple-100 text-purple-800"
+                        : role.color === "blue"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-gray-100 text-gray-800"
+                    }`}
+                  >
                     {role.label}
                   </span>
                 </label>
@@ -120,7 +137,7 @@ const EditRoleModal = ({ isOpen, onClose, user, onSave }) => {
               disabled={!selectedRole || isLoading}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? 'Đang lưu...' : 'Lưu thay đổi'}
+              {isLoading ? "Đang lưu..." : "Lưu thay đổi"}
             </button>
           </div>
         </div>

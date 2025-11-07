@@ -17,7 +17,7 @@ public class AuditorProvider implements AuditorAware<String> {
                 .map(authentication -> {
                     Object principal = authentication.getPrincipal();
                     if (principal instanceof Profile profile) {
-                        return profile.getFullName();
+                        return profile.getFullName() + " (" + profile.getRoleName() +" )";
                     } else {
                         // Fallback nếu cần (anonymous hoặc các loại khác)
                         return "anonymous";

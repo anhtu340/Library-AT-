@@ -3,6 +3,7 @@ package com.tubna.library_management.service;
 import com.tubna.library_management.model.Profile;
 import com.tubna.library_management.model.base.CommonResponse;
 import com.tubna.library_management.model.base.PageData;
+import com.tubna.library_management.model.dto.BookDto;
 import com.tubna.library_management.model.entity.Book;
 import com.tubna.library_management.model.entity.BookUser;
 import com.tubna.library_management.model.entity.UserEntity;
@@ -13,6 +14,7 @@ import com.tubna.library_management.repository.BookRepository;
 import com.tubna.library_management.repository.BookUserRepository;
 import com.tubna.library_management.repository.UserRepository;
 import com.tubna.library_management.repository.jdbc.BookJdbc;
+import com.tubna.library_management.util.DataConvertUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -21,6 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.PropertyPermission;
 
 @Slf4j
 @Service
@@ -29,12 +33,23 @@ public class BookService extends BaseService {
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
     private final BookUserRepository bookUserRepository;
+    private final UploadImageFileService fileService;
     private final BookJdbc bookJdbc;
+
+    // helper
+    private String helperString(String str) {
+        return DataConvertUtil.normalizeVietnamese(str).toLowerCase();
+    }
 
     public CommonResponse<?> create(@Valid BookReq req) {
         try {
             Book entity = dto(req, Book.class);
+            entity.setNameLower(helperString(entity.getName()));
+            entity.setCategoryLower(helperString(entity.getCategory()));
+            entity.setLanguageLower(helperString(entity.getLanguage()));
             entity.setStatus(CommonStatus.ACTIVE.getValue());
+            String imageUrl = fileService.uploadImageFile(req.getFile());
+            entity.setImgUrl(imageUrl);
             bookRepository.save(entity);
             return CommonResponse.okMessage(msg("success.book.created", req.getName()));
         } catch (Exception e) {
@@ -46,6 +61,9 @@ public class BookService extends BaseService {
         try {
             Book entity = findById(req.getId());
             update(req, entity);
+            entity.setNameLower(helperString(entity.getName()));
+            entity.setCategoryLower(helperString(entity.getCategory()));
+            entity.setLanguageLower(helperString(entity.getLanguage()));
             bookRepository.save(entity);
             return CommonResponse.okMessage(msg("success.book.updated", req.getName()));
 
@@ -58,17 +76,6 @@ public class BookService extends BaseService {
     public CommonResponse<?> list(BookSearchReq req) {
         try {
             PageData<ListBookRes> found = bookJdbc.getList(req);
-            var data = found.getData().stream()
-                    .peek(b -> {
-                        int totalQuantity = bookUserRepository.findByBook(findById(b.getId())).stream()
-                                .mapToInt(bu -> Math.toIntExact(bu.getQuantity()))
-                                .sum();
-                        int available = b.getQuantity() - totalQuantity;
-                        String availableText = available == 0 ? "Không còn trong kho" : Integer.toString(available);
-                        b.setAvailable(availableText);
-                    })
-                    .toList();
-            found.setData(data);
             return CommonResponse.ok(found);
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
@@ -78,8 +85,9 @@ public class BookService extends BaseService {
 
     public CommonResponse<?> detail(Long id) {
         try {
-            return CommonResponse.ok();
-
+            Book found = bookRepository.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("error.book.not.found"));
+            return CommonResponse.ok(dto(found, BookDto.class));
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
         }
@@ -105,7 +113,7 @@ public class BookService extends BaseService {
     public CommonResponse<?> listBorrow(BookBorrowSearchReq req) {
         try {
             Profile profile = getLoggedUser();
-            return CommonResponse.ok(bookJdbc.getListBorrow(req, profile.getId()));
+            return CommonResponse.ok(bookJdbc.getListBorrowV2(req, profile.getId()));
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
         }
@@ -119,7 +127,6 @@ public class BookService extends BaseService {
                     .orElseThrow(() -> new EntityNotFoundException(msg("error.user.not.found", profile.getId())));
             Book book = bookRepository.findById(req.getId())
                     .orElseThrow(() -> new EntityNotFoundException(msg("error.book.not.found", req.getId())));
-            book.setQuantity(book.getQuantity() - 1);
             bookRepository.save(book);
             BookUser bookUser = BookUser.builder()
                     .book(book)
@@ -154,7 +161,7 @@ public class BookService extends BaseService {
                         .orElseThrow(() -> new EntityNotFoundException(msg("error.book.pre.borrow.not.found")));
 
                 entity.setExpectedReturnAt(LocalDate.now().plusDays(7));
-                entity.setStatus(CommonStatus.BORROWED.getValue());
+                entity.setStatus(CommonStatus.WAIT_FOR_CONFIRMATION.getValue());
 
                 // Lưu trước để đảm bảo entity đã có ID trong DB
                 entity = bookUserRepository.save(entity);
@@ -173,6 +180,23 @@ public class BookService extends BaseService {
         }
     }
 
+    @Transactional(rollbackOn = Exception.class)
+    public CommonResponse<?> accept(String code) {
+        try {
+            List<BookUser> founds = bookUserRepository.findAllByCode(code);
+            for (BookUser item : founds) {
+                item.setStatus(CommonStatus.BORROWED.getValue());
+                bookUserRepository.save(item);
+                var book = item.getBook();
+                book.setQuantity(book.getQuantity() - 1);
+                bookRepository.save(book);
+            }
+            return CommonResponse.okMessage(msg("success.book.borrow.confirm"));
+        } catch (Exception e) {
+            return CommonResponse.fail(e.getMessage());
+        }
+    }
+
     public CommonResponse<?> preBorrowList() {
         try {
             Profile user = getLoggedUser();
@@ -182,13 +206,32 @@ public class BookService extends BaseService {
         }
     }
 
-    public CommonResponse<?> returnBook(Long id) {
+    @Transactional(rollbackOn = Exception.class)
+    public CommonResponse<?> returnBook(String code) {
         try {
-            BookUser entity = bookUserRepository.findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException(msg("error.book.pre.borrow.not.found")));
-            entity.setStatus(CommonStatus.RETURN_REQUESTED.getValue());
-            bookUserRepository.save(entity);
+            List<BookUser> founds = bookUserRepository.findAllByCode(code);
+            for (BookUser bookUser : founds) {
+                bookUser.setStatus(CommonStatus.RETURN_REQUESTED.getValue());
+                bookUserRepository.save(bookUser);
+            };
             return CommonResponse.okMessage(msg("success.book.return"));
+        } catch (Exception e) {
+            return CommonResponse.fail(e.getMessage());
+        }
+    }
+
+    @Transactional(rollbackOn = Exception.class)
+    public CommonResponse<?> confirmReturnBook(String code) {
+        try {
+            List<BookUser> founds = bookUserRepository.findAllByCode(code);
+            for (BookUser bookUser : founds) {
+                bookUser.setStatus(CommonStatus.RETURNED.getValue());
+                bookUserRepository.save(bookUser);
+                var book = bookUser.getBook();
+                book.setQuantity(book.getQuantity() + 1);
+                bookRepository.save(book);
+            };
+            return CommonResponse.okMessage(msg("success.book.returned"));
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
         }
@@ -208,7 +251,16 @@ public class BookService extends BaseService {
                 bookRepository.save(book);
             }
             bookUserRepository.save(entity);
-            return CommonResponse.okMessage(msg("success.book.return"));
+            return CommonResponse.okMessage(msg("success.book.borrow.confirm"));
+        } catch (Exception e) {
+            return CommonResponse.fail(e.getMessage());
+        }
+    }
+
+    public CommonResponse<?> detailBorrow(String code) {
+        try {
+            Profile user = getLoggedUser();
+            return CommonResponse.ok(bookJdbc.getDetailBorrow(code));
         } catch (Exception e) {
             return CommonResponse.fail(e.getMessage());
         }

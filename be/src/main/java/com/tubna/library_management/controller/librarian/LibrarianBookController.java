@@ -2,7 +2,10 @@ package com.tubna.library_management.controller.librarian;
 
 
 import com.tubna.library_management.model.base.CommonResponse;
-import com.tubna.library_management.model.req.book.*;
+import com.tubna.library_management.model.req.book.BookBorrowSearchReq;
+import com.tubna.library_management.model.req.book.BookReq;
+import com.tubna.library_management.model.req.book.BookSearchReq;
+import com.tubna.library_management.model.req.book.ConfirmBorrowReturnReq;
 import com.tubna.library_management.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/librarian")
 @RequiredArgsConstructor
-public class BookController {
+public class LibrarianBookController {
     private final BookService bookService;
 
     @PostMapping("/book")
@@ -44,9 +47,18 @@ public class BookController {
         return bookService.confirmBorrowAndReturn(req);
     }
 
+    @PostMapping("/confirm/{code}")
+    public CommonResponse<?> confirmBorrow(@PathVariable String code) {
+        return bookService.accept(code);
+    }
+
     @GetMapping("/borrow/list")
     public CommonResponse<?> listBorrow(@RequestBody BookBorrowSearchReq req) {
         return bookService.listBorrow(req);
     }
 
+    @PostMapping("/return/{code}")
+    public CommonResponse<?> returnBook(@PathVariable String code) {
+        return bookService.confirmReturnBook(code);
+    }
   }

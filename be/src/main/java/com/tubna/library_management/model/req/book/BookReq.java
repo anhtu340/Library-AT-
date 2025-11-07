@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -14,7 +15,7 @@ public class BookReq {
     private String name;
     private String category;
     private String language;
-    private String imgUrl;
+    private MultipartFile file;
     @Min(value = 1, message = "Số lượng ít nhất là 1")
     private Integer quantity;
 }

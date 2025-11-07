@@ -1,41 +1,73 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
-const AddLibrarianForm = ({ onClose }) => {
+const AddLibrarianForm = ({ onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    id: '',
-    password: ''
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
+    email: "",
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Adding librarian:', formData);
-    // Xử lý thêm thủ thư
-    onClose();
+    if (onSubmit) {
+      onSubmit({ ...formData, roleCode: "LIBRARIAN" });
+    }
   };
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Họ và tên */}
+      {/* Họ */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Họ và tên
+          Họ
         </label>
         <input
           type="text"
-          name="fullName"
-          value={formData.fullName}
+          name="lastName"
+          value={formData.lastName}
           onChange={handleChange}
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-          placeholder="Nhập họ và tên"
+          placeholder="Nhập họ"
+          required
+        />
+      </div>
+
+      {/* Tên */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Tên
+        </label>
+        <input
+          type="text"
+          name="firstName"
+          value={formData.firstName}
+          onChange={handleChange}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+          placeholder="Nhập tên"
+          required
+        />
+      </div>
+
+      {/* Số điện thoại */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Số điện thoại
+        </label>
+        <input
+          type="tel"
+          name="phoneNumber"
+          value={formData.phoneNumber}
+          onChange={handleChange}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+          placeholder="Nhập số điện thoại"
           required
         />
       </div>
@@ -54,38 +86,6 @@ const AddLibrarianForm = ({ onClose }) => {
           placeholder="Nhập email"
           required
         />
-      </div>
-
-      {/* Mã số và Mật khẩu */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Mã số
-          </label>
-          <input
-            type="text"
-            name="id"
-            value={formData.id}
-            onChange={handleChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-            placeholder="Nhập mã số"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Mật khẩu
-          </label>
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-            placeholder="Nhập mật khẩu"
-            required
-          />
-        </div>
       </div>
 
       {/* Action Buttons */}

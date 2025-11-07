@@ -7,11 +7,14 @@ import lombok.Setter;
 @Setter
 public class UserRes extends PageSearchRes {
     private Long id;
+    private String fullName;
     private String firstName;
     private String lastName;
     private String email;
+    private String avtUrl;
     private String phoneNumber;
-    private String roleCode;
     private String roleName;
-    private Boolean status;
+    private String roleCode;
+    private String status;
+    private String statusName;
 }

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import Pagination from '../ui/Pagination';
+import React, { useState } from "react";
+import Pagination from "../ui/Pagination";
 
-const BorrowBookTable = ({ books, searchTerm, selectedBooks, onBookSelect }) => {
+const BorrowBookTable = ({ books, searchTerm, selectedBooks, onToggle }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   // Filter books based on search term
-  const filteredBooks = books.filter(book => {
+  const filteredBooks = books.filter((book) => {
     if (!searchTerm) return true;
     const searchLower = searchTerm.toLowerCase();
     return (
@@ -46,7 +46,7 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onBookSelect }) => 
                 Ngôn ngữ
               </th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
-                Tổng số sách
+                Khả dụng
               </th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                 Hành động
@@ -61,14 +61,19 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onBookSelect }) => 
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-900">
                   <div className="flex items-center space-x-3">
-                    <img
-                      src={book.imageUrl || 'https://via.placeholder.com/60x80?text=No+Image'}
-                      alt={book.name}
-                      className="w-12 h-16 object-cover rounded border border-gray-200"
-                      onError={(e) => {
-                        e.target.src = 'https://via.placeholder.com/60x80?text=No+Image';
-                      }}
-                    />
+                    <div className="w-12 h-12 rounded-lg border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0">
+                      {book.imageUrl ? (
+                        <img
+                          src={book.imageUrl}
+                          alt={book.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-base font-semibold text-gray-500">
+                          {(book.name || "U").trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {book.name}
@@ -82,33 +87,59 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onBookSelect }) => 
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.language}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {book.totalQuantity || 0} cuốn
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <span
+                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      (book.totalQuantity ?? 0) > 0
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {(book.totalQuantity ?? 0) > 0 ? "Có sẵn" : "Đã mượn"}
+                  </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-center">
-                  <button
-                    onClick={() => onBookSelect && onBookSelect(book)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-                  >
-                    Chọn mượn
-                  </button>
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedBooks?.some((b) => b.id === book.id) || false
+                    }
+                    onChange={(e) =>
+                      onToggle && onToggle(book, e.target.checked)
+                    }
+                    className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      
+
       {filteredBooks.length === 0 && (
         <div className="text-center py-12 text-gray-500">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.009-5.824-2.709M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          <svg
+            className="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.29-1.009-5.824-2.709M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+            />
           </svg>
-          <h3 className="mt-2 text-sm font-medium text-gray-900">Không tìm thấy sách</h3>
-          <p className="mt-1 text-sm text-gray-500">Thử thay đổi từ khóa tìm kiếm của bạn.</p>
+          <h3 className="mt-2 text-sm font-medium text-gray-900">
+            Không tìm thấy sách
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Thử thay đổi từ khóa tìm kiếm của bạn.
+          </p>
         </div>
       )}
-      
+
       {/* Pagination */}
       {filteredBooks.length > 0 && (
         <Pagination

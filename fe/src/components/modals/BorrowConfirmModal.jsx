@@ -1,16 +1,37 @@
-import React from 'react';
+import React from "react";
 
-const BorrowConfirmModal = ({ isOpen, onClose, onConfirm, selectedBooks, ticketId, returnDate }) => {
+const BorrowConfirmModal = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  selectedBooks,
+  onRemove,
+}) => {
   if (!isOpen) return null;
 
   const totalBooks = selectedBooks.length;
+
+  const formatDate = (date) => {
+    const dd = String(date.getDate()).padStart(2, "0");
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const yyyy = String(date.getFullYear());
+    return `${dd}-${mm}-${yyyy}`;
+  };
+
+  const returnDateStr = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return formatDate(d);
+  })();
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-xl font-bold text-gray-900">Xác nhận mượn sách</h2>
+          <h2 className="text-xl font-bold text-gray-900">
+            Xác nhận mượn sách
+          </h2>
         </div>
 
         {/* Content */}
@@ -48,20 +69,10 @@ const BorrowConfirmModal = ({ isOpen, onClose, onConfirm, selectedBooks, ticketI
                         {book.id}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <div className="flex items-center space-x-3">
-                          <img
-                            src={book.imageUrl || 'https://via.placeholder.com/40x50?text=No+Image'}
-                            alt={book.title}
-                            className="w-10 h-12 object-cover rounded border border-gray-200"
-                            onError={(e) => {
-                              e.target.src = 'https://via.placeholder.com/40x50?text=No+Image';
-                            }}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">
-                              {book.title}
-                            </p>
-                          </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {book.title}
+                          </p>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -77,12 +88,16 @@ const BorrowConfirmModal = ({ isOpen, onClose, onConfirm, selectedBooks, ticketI
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                         <button
-                          onClick={() => onRemoveBook && onRemoveBook(book.id)}
+                          onClick={() => onRemove && onRemove(book.id)}
                           className="text-red-600 hover:text-red-900 transition-colors"
                           title="Xóa khỏi giỏ"
                         >
-                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                          <svg
+                            className="w-5 h-5"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                         </button>
                       </td>
@@ -99,13 +114,11 @@ const BorrowConfirmModal = ({ isOpen, onClose, onConfirm, selectedBooks, ticketI
             <div className="bg-gray-50 p-4 rounded-lg">
               <div className="space-y-2">
                 <div className="text-sm">
-                  <span className="font-medium">ID phiếu:</span> {ticketId}
+                  <span className="font-medium">Tổng:</span>{" "}
+                  {String(totalBooks).padStart(2, "0")} Cuốn
                 </div>
                 <div className="text-sm">
-                  <span className="font-medium">Tổng:</span> {String(totalBooks).padStart(2, '0')} Cuốn
-                </div>
-                <div className="text-sm">
-                  <span className="font-medium">Ngày trả:</span> {returnDate}
+                  <span className="font-medium">Ngày trả:</span> {returnDateStr}
                 </div>
               </div>
             </div>

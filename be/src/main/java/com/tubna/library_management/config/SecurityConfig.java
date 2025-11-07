@@ -33,7 +33,11 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers(
-                                "/actuator/**", "/error", "/swagger-ui/**", "/v3/api-docs/**", "/authentication/**"
+                                "/actuator/**", "/error", "/swagger-ui/**", "/v3/api-docs/**",
+                                "/authentication/**",
+                                "/user/forgot-password-1",
+                                "/user/forgot-password-2",
+                                "/user/valid-otp"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

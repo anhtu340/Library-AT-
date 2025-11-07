@@ -1,0 +1,109 @@
+-- Bật chế độ cho phép tạo user từ SYS
+ALTER SESSION SET "_ORACLE_SCRIPT" = TRUE;
+
+-- ==============================
+-- 1. TẠO USER VÀ CẤP QUYỀN
+-- ==============================
+-- Chỉ tạo nếu chưa có
+BEGIN
+    EXECUTE IMMEDIATE 'CREATE USER LIBRARY_MANAGEMENT IDENTIFIED BY LIBRARY_MANAGEMENT';
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE != -01920 THEN -- ORA-01920: user already exists
+            RAISE;
+        END IF;
+END;
+/
+
+GRANT CONNECT, RESOURCE, DBA TO LIBRARY_MANAGEMENT;
+ALTER USER LIBRARY_MANAGEMENT QUOTA UNLIMITED ON USERS;
+
+-- ==============================
+-- 2. ĐĂNG NHẬP VÀO USER LIBRARY_MANAGEMENT
+-- ==============================
+CONNECT LIBRARY_MANAGEMENT/LIBRARY_MANAGEMENT;
+
+-- ==============================
+-- 3. TẠO CÁC BẢNG
+-- ==============================
+
+-- Bảng SYS_USER
+CREATE TABLE SYS_USER (
+    ID              NUMBER GENERATED AS IDENTITY PRIMARY KEY,
+    FIRST_NAME      VARCHAR2(50 CHAR),
+    LAST_NAME       VARCHAR2(50 CHAR),
+    PHONE_NUMBER    VARCHAR2(10 CHAR),
+    EMAIL           VARCHAR2(100 CHAR),
+    PASSWORD        VARCHAR2(100 CHAR),
+    AVT_URL         VARCHAR2(200 CHAR),
+    ROLE_CODE       VARCHAR2(10 CHAR),
+    STATUS          NUMBER(1),
+    CREATED_AT      DATE,
+    MODIFIED_AT     DATE,
+    FULL_NAME_LOWER VARCHAR2(250 CHAR)
+);
+/
+
+
+/
+-- Bảng BOOK
+CREATE TABLE BOOK (
+    ID              NUMBER GENERATED AS IDENTITY PRIMARY KEY,
+    NAME            VARCHAR2(100 CHAR),
+    CATEGORY        VARCHAR2(50 CHAR),
+    LANGUAGE        VARCHAR2(10 CHAR),
+    IMG_URL         VARCHAR2(100 CHAR),
+    STATUS          NUMBER(1),
+    QUANTITY        NUMBER(10),
+    CREATED_AT      DATE,
+    CREATED_BY      VARCHAR2(100),
+    MODIFIED_AT     DATE,
+    MODIFIED_BY     VARCHAR2(100),
+    NAME_LOWER      VARCHAR2(100),
+    CATEGORY_LOWER  VARCHAR2(50),
+    LANGUAGE_LOWER  VARCHAR2(10)
+);
+/
+
+-- Bảng BOOK_USER
+CREATE TABLE BOOK_USER (
+    ID                 NUMBER GENERATED AS IDENTITY PRIMARY KEY,
+    CODE               VARCHAR2(100 CHAR),
+    USER_ID            NUMBER NOT NULL
+        CONSTRAINT FK_BOOK_USER_USER REFERENCES SYS_USER(ID),
+    BOOK_ID            NUMBER NOT NULL
+        CONSTRAINT FK_BOOK_USER_BOOK REFERENCES BOOK(ID),
+    QUANTITY           NUMBER(10),
+    STATUS             NUMBER(1),
+    EXPECTED_RETURN_AT DATE,
+    RETURNED_AT        DATE,
+    CREATED_AT         DATE
+);
+/
+
+
+INSERT INTO SYS_USER (
+    FIRST_NAME,
+    LAST_NAME,
+    PHONE_NUMBER,
+    EMAIL,
+    PASSWORD,
+    AVT_URL,
+    ROLE_CODE,
+    STATUS,
+    CREATED_AT,
+    MODIFIED_AT,
+    FULL_NAME_LOWER
+) VALUES (
+    'Dao',
+    'Hieu',
+    '0987654321',
+    'admin1@gmail.com',
+    '$2a$10$GlFRqZaT7Q663kbDt4SZ4uIV09crhnGxNuw7hauReQwloY1G4qLzm',
+    '',
+    'ADMIN',
+    1,
+    SYSDATE,
+    SYSDATE,
+    LOWER('Dao Hieu')
+);

@@ -1,37 +1,76 @@
-import React, { useState } from 'react';
-import BorrowConfirmModal from '../modals/BorrowConfirmModal';
-import BorrowSuccessModal from '../modals/BorrowSuccessModal';
+import React, { useState, useEffect } from "react";
+import BorrowConfirmModal from "../modals/BorrowConfirmModal";
+import { preBorrowList, borrowBooks } from "../../api/admin/books";
+import { preBorrowDelete } from "../../api/admin/books";
+import { message } from "antd";
 
-const BorrowCart = ({ selectedBooks, onRemoveBook, onConfirmBorrow }) => {
+const BorrowCart = ({
+  selectedBooks,
+  onRemoveBook,
+  onConfirmBorrow,
+  registerOpen,
+}) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successData, setSuccessData] = useState(null);
+  const [serverBooks, setServerBooks] = useState([]);
 
-  const handleCartClick = () => {
-    if (selectedBooks.length > 0) {
-      setShowConfirmModal(true);
+  // Cho phép trang cha đăng ký hàm mở giỏ hàng
+  useEffect(() => {
+    if (typeof registerOpen === "function") {
+      registerOpen(async () => {
+        try {
+          const res = await preBorrowList();
+          if (res?.statusCode === 1) {
+            const list = Array.isArray(res?.data) ? res.data : [];
+            const mapped = list.map((b) => ({
+              id: b.id,
+              title: b.name,
+              category: b.category || "",
+              language: b.language || "",
+              quantity: 1,
+            }));
+            setServerBooks(mapped);
+            setShowConfirmModal(true);
+          } else {
+            message.error(res?.message || "Không tải được giỏ mượn");
+          }
+        } catch (e) {
+          message.error(e?.message || "Không tải được giỏ mượn");
+        }
+      });
     }
-  };
+  }, [registerOpen]);
 
   const handleConfirm = () => {
-    // Calculate total quantity
-    const totalQuantity = selectedBooks.reduce((sum, book) => sum + (book.quantity || 1), 0);
-    
-    // Generate ticket data
-    const ticketData = {
-      ticketId: '123ni',
-      total: `${String(totalQuantity).padStart(2, '0')} Cuốn`,
-      returnDate: '30-12-2025'
+    const doConfirm = async () => {
+      const current = serverBooks.length ? serverBooks : selectedBooks;
+      const ids = current.map((b) => b.id);
+      try {
+        const res = await borrowBooks(ids);
+        if (res?.statusCode === 1) {
+          const totalQuantity = current.reduce(
+            (sum, book) => sum + (book.quantity || 1),
+            0
+          );
+          const ticketData = {
+            total: `${String(totalQuantity).padStart(2, "0")} Cuốn`,
+          };
+          setSuccessData(ticketData);
+          setShowConfirmModal(false);
+          setShowSuccessModal(true);
+          setServerBooks([]);
+          if (onConfirmBorrow) onConfirmBorrow(current, ticketData);
+          message.success(res?.message || "Xác nhận mượn thành công");
+        } else {
+          message.error(res?.message || "Xác nhận mượn thất bại");
+        }
+      } catch (e) {
+        message.error(e?.message || "Xác nhận mượn thất bại");
+      }
     };
-    
-    setSuccessData(ticketData);
-    setShowConfirmModal(false);
-    setShowSuccessModal(true);
-    
-    // Call parent callback if provided
-    if (onConfirmBorrow) {
-      onConfirmBorrow(selectedBooks, ticketData);
-    }
+
+    void doConfirm();
   };
 
   const handleSuccessClose = () => {
@@ -39,30 +78,47 @@ const BorrowCart = ({ selectedBooks, onRemoveBook, onConfirmBorrow }) => {
     setSuccessData(null);
   };
 
+  const displayBooks = serverBooks.length ? serverBooks : selectedBooks;
+
+  const handleRemoveInCart = async (bookId) => {
+    // Nếu đang hiển thị dữ liệu từ server thì xoá trên server
+    if (serverBooks.length) {
+      try {
+        const res = await preBorrowDelete(bookId);
+        const ok =
+          res?.statusCode === 1 ||
+          res?.status === 200 ||
+          res?.status === 204 ||
+          res?.data?.statusCode === 1;
+        if (ok) {
+          setServerBooks((prev) => prev.filter((b) => b.id !== bookId));
+          message.success(res?.message || "Đã xoá khỏi giỏ");
+        } else {
+          message.error(res?.message || "Xoá khỏi giỏ thất bại");
+        }
+      } catch (e) {
+        message.error(e?.message || "Xoá khỏi giỏ thất bại");
+      }
+    } else if (onRemoveBook) {
+      onRemoveBook(bookId);
+    }
+  };
+
   return (
     <>
-      <div 
-        className="w-16 bg-gray-800 flex flex-col items-center justify-center relative cursor-pointer hover:bg-gray-700 transition-colors"
-        onClick={handleCartClick}
-      >
-        {/* Vertical Text - Each letter on separate line */}
+      {/* Right narrow sidebar: vertical text, no click */}
+      <div className="w-16 bg-gray-800 flex flex-col items-center justify-center relative">
         <div className="text-white font-bold text-lg tracking-wider flex flex-col items-center space-y-1">
           <div>M</div>
           <div>Ư</div>
           <div>Ợ</div>
           <div>N</div>
+          <div> </div>
           <div>S</div>
           <div>Á</div>
           <div>C</div>
           <div>H</div>
         </div>
-        
-        {/* Book Count Badge */}
-        {selectedBooks.length > 0 && (
-          <div className="absolute top-4 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-            {selectedBooks.length}
-          </div>
-        )}
       </div>
 
       {/* Confirm Modal */}
@@ -70,17 +126,8 @@ const BorrowCart = ({ selectedBooks, onRemoveBook, onConfirmBorrow }) => {
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
         onConfirm={handleConfirm}
-        onRemoveBook={onRemoveBook}
-        selectedBooks={selectedBooks}
-        ticketId="123ni"
-        returnDate="30-12-2025"
-      />
-
-      {/* Success Modal */}
-      <BorrowSuccessModal
-        isOpen={showSuccessModal}
-        onClose={handleSuccessClose}
-        ticketData={successData}
+        onRemove={handleRemoveInCart}
+        selectedBooks={displayBooks}
       />
     </>
   );

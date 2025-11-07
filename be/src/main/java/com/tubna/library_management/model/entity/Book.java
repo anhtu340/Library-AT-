@@ -11,6 +11,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 @Getter
 @Setter
@@ -23,20 +24,25 @@ public class Book {
     @Column(name = "ID", nullable = false)
     private Long id;
 
-    @Size(max = 100)
-    @Column(name = "NAME", length = 100)
+    @Column(name = "NAME")
     private String name;
 
-    @Size(max = 50)
-    @Column(name = "CATEGORY", length = 50)
+    @Column(name = "NAME_LOWER")
+    private String nameLower;
+
+    @Column(name = "CATEGORY")
     private String category;
 
-    @Size(max = 10)
-    @Column(name = "LANGUAGE", length = 10)
+    @Column(name = "CATEGORY_LOWER")
+    private String categoryLower;
+
+    @Column(name = "LANGUAGE_LOWER")
+    private String languageLower;
+
+    @Column(name = "LANGUAGE")
     private String language;
 
-    @Size(max = 100)
-    @Column(name = "IMG_URL", length = 100)
+    @Column(name = "IMG_URL")
     private String imgUrl;
 
     @Column(name = "STATUS")
@@ -47,20 +53,18 @@ public class Book {
 
     @CreatedDate
     @Column(name = "CREATED_AT")
-    private LocalDate createdAt;
+    private Date createdAt;
 
     @CreatedBy
-    @Size(max = 100)
-    @Column(name = "CREATED_BY", length = 100)
+    @Column(name = "CREATED_BY")
     private String createdBy;
 
     @LastModifiedDate
     @Column(name = "MODIFIED_AT")
-    private LocalDate modifiedAt;
+    private Date modifiedAt;
 
     @LastModifiedBy
-    @Size(max = 100)
-    @Column(name = "MODIFIED_BY", length = 100)
+    @Column(name = "MODIFIED_BY")
     private String modifiedBy;
 
 }

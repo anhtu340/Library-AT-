@@ -43,14 +43,19 @@ public class BookController {
         return bookService.borrow(req);
     }
 
-    @GetMapping("/borrow/list")
+    @PostMapping("/borrow/list")
     public CommonResponse<?> listBorrow(@RequestBody BookBorrowSearchReq req) {
         return bookService.listBorrow(req);
     }
 
-    @PostMapping("/book/return")
-    public CommonResponse<?> returnBook(@RequestBody BaseReq req) {
-        return bookService.returnBook(req.getId());
+    @GetMapping("/borrow/{code}")
+    public CommonResponse<?> detailBorrow(@PathVariable  String code) {
+        return bookService.detailBorrow(code);
+    }
+
+    @PostMapping("/book/return/{code}")
+    public CommonResponse<?> returnBook(@PathVariable String code) {
+        return bookService.returnBook(code);
     }
 
 

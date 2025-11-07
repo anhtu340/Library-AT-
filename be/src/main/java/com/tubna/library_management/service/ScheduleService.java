@@ -15,7 +15,7 @@ import java.util.List;
 public class ScheduleService {
     private final BookUserRepository bookUserRepository;
 
-    @Scheduled(fixedRate = 60 * 60 * 1000) // 1 giờ quét 1 lần
+    @Scheduled(cron = "0 0 0 * * *") // chạy lúc 00:00:00 mỗi ngày
     public void ResetStatusOfBook() {
         List<BookUser> bookUsers = bookUserRepository.findAll();
         bookUsers.forEach(bookUser -> {

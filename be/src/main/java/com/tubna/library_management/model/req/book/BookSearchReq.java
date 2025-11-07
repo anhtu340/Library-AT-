@@ -9,6 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class BookSearchReq extends PageSearchReq {
+    private String fullName;
     private String name;
     private String category;
     private String language;

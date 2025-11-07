@@ -2,6 +2,7 @@ package com.tubna.library_management.model.req.user;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -12,6 +13,6 @@ public class UserReq {
     private String phoneNumber;
     private String email;
     private String password;
-    private String avtUrl;
+    private MultipartFile file;
     private String roleCode;
 }

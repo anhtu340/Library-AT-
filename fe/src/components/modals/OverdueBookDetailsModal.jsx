@@ -1,17 +1,52 @@
-import React from 'react';
+import React from "react";
 
 const OverdueBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
   if (!isOpen || !ticketData) return null;
 
   // Dữ liệu mẫu cho danh sách sách trong phiếu mượn quá hạn
   const books = [
-    { id: 1, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 2, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 3, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 4, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 5, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 6, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
-    { id: 7, name: 'Đắc nhân tâm', phone: '0966666666', email: 'abc123@gmail.com' },
+    {
+      id: 1,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 2,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 3,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 4,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 5,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 6,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
+    {
+      id: 7,
+      name: "Đắc nhân tâm",
+      phone: "0966666666",
+      email: "abc123@gmail.com",
+    },
   ];
 
   return (
@@ -19,13 +54,25 @@ const OverdueBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 bg-gray-800 rounded-t-lg">
-          <h2 className="text-lg font-semibold text-white">Xem chi tiết phiếu mượn quá hạn</h2>
+          <h2 className="text-lg font-semibold text-white">
+            Xem chi tiết phiếu mượn quá hạn
+          </h2>
           <button
             onClick={onClose}
             className="p-1 text-gray-300 hover:text-white hover:bg-gray-700 rounded transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -34,19 +81,28 @@ const OverdueBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           {/* Borrower Info */}
           <div className="bg-gray-50 p-4 rounded-lg mb-6">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Thông tin người mượn</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-3">
+              Thông tin người mượn
+            </h3>
             <div className="flex items-center space-x-3">
               <img
-                src={ticketData.avatarUrl || 'https://via.placeholder.com/40x40?text=U'}
+                src={
+                  ticketData.avatarUrl ||
+                  "https://via.placeholder.com/40x40?text=U"
+                }
                 alt={ticketData.borrowerName || ticketData.borrowerId}
                 className="w-10 h-10 rounded-full object-cover border border-gray-200"
                 onError={(e) => {
-                  e.target.src = 'https://via.placeholder.com/40x40?text=U';
+                  e.target.src = "https://via.placeholder.com/40x40?text=U";
                 }}
               />
               <div>
-                <p className="text-sm font-medium text-gray-900">{ticketData.borrowerName || `User ${ticketData.borrowerId}`}</p>
-                <p className="text-xs text-gray-500">ID: {ticketData.borrowerId}</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {ticketData.borrowerName || `User ${ticketData.borrowerId}`}
+                </p>
+                <p className="text-xs text-gray-500">
+                  ID: {ticketData.borrowerId}
+                </p>
               </div>
             </div>
           </div>
@@ -99,18 +155,24 @@ const OverdueBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
               {/* Left side - Ticket ID */}
               <div className="text-center">
                 <div className="text-sm text-gray-500 mb-2">ID phiếu</div>
-                <div className="text-4xl font-bold text-gray-800">{ticketData.ticketId}</div>
+                <div className="text-4xl font-bold text-gray-800">
+                  {ticketData.ticketId}
+                </div>
               </div>
 
               {/* Right side - Ticket details */}
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-500">Số lượng:</span>
-                  <span className="text-sm font-medium text-gray-800">{ticketData.quantity}</span>
+                  <span className="text-sm font-medium text-gray-800">
+                    {ticketData.quantity}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-500">Ngày hết hạn</span>
-                  <span className="text-sm font-medium text-gray-800">{ticketData.dueDate}</span>
+                  <span className="text-sm font-medium text-gray-800">
+                    {ticketData.dueDate}
+                  </span>
                 </div>
               </div>
             </div>

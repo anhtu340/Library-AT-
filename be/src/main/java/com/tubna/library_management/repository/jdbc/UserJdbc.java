@@ -36,14 +36,25 @@ public class UserJdbc extends BaseRepositoryJdbc {
         String query = """
                 SELECT  u.ID                                                    AS id,
                         u.FIRST_NAME || ' ' || u.LAST_NAME                      AS fullName,
+                        u.FIRST_NAME                                            AS firstName,
+                        u.LAST_NAME                                             AS lastName,
+                        u.AVT_URL                                               AS avtUrl,
                         u.EMAIL                                                 AS email,
                         u.PHONE_NUMBER                                          AS phoneNumber,
+                        u.ROLE_CODE                                             AS roleCode,
                         CASE
-                                WHEN u.ROLE_CODE = 'user' THEN 'Người dùng'
-                                WHEN u.ROLE_CODE = 'librarian' THEN 'Thủ thư'
-                                WHEN u.ROLE_CODE = 'admin' THEN 'Quản trị viên'
+                                WHEN u.ROLE_CODE = 'USER' THEN 'Người dùng'
+                                WHEN u.ROLE_CODE = 'LIBRARIAN' THEN 'Thủ thư'
+                                WHEN u.ROLE_CODE = 'ADMIN' THEN 'Quản trị viên'
                                 ELSE u.ROLE_CODE
                         END AS roleName,
+                        u.STATUS                                          AS status,
+                        CASE
+                                WHEN u.STATUS = 1 THEN 'Hoạt động'
+                                WHEN u.STATUS = 0 THEN 'Không hoạt động'
+                                ELSE 'Chưa xác định'
+                        END AS statusName,
+                        
                         COUNT(*) OVER()                AS total
                 FROM SYS_USER u
                 %s

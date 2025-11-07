@@ -1,128 +1,258 @@
-import React, { useState } from 'react';
-import BorrowSuccessModal from '../../components/modals/BorrowSuccessModal';
-import ReturnSuccessModal from '../../components/modals/ReturnSuccessModal';
-import Pagination from '../../components/ui/Pagination';
+import React, { useEffect, useState } from "react";
+import Pagination from "../../components/ui/Pagination";
+import {
+  getAdminBorrowList,
+  getBorrowDetail,
+  confirmBorrowTicket,
+  confirmReturnTicket,
+} from "../../api/admin/books";
+import BorrowedBookDetailsModal from "../../components/modals/BorrowedBookDetailsModal";
+import { message, Modal } from "antd";
 
 const ConfirmBooks = () => {
-  const [activeTab, setActiveTab] = useState('return');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showBorrowSuccessModal, setShowBorrowSuccessModal] = useState(false);
-  const [showReturnSuccessModal, setShowReturnSuccessModal] = useState(false);
-  const [successData, setSuccessData] = useState(null);
-  
-  // Pagination states
+  const [activeTab, setActiveTab] = useState("borrow");
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
 
-  // Dữ liệu mẫu cho xác nhận mượn sách
-  const borrowBooks = [
-    { id: 1, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 2, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 3, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 4, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 5, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 6, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 7, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 8, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 9, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 10, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 11, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 12, ticketId: '001', userId: '001', quantity: '02 Cuốn', borrowDate: '27-09-2025', currentDate: '29-09-2025' },
-  ];
+  const [borrowBooks, setBorrowBooks] = useState([]);
+  const [returnBooks, setReturnBooks] = useState([]);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [detailTicket, setDetailTicket] = useState(null);
 
-  // Dữ liệu mẫu cho xác nhận trả sách
-  const returnBooks = [
-    { id: 1, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 2, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 3, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 4, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 5, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 6, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 7, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 8, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 9, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 10, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 11, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-    { id: 12, ticketId: '001', userId: '001', quantity: '02 Cuốn', returnDate: '27-09-2025', currentDate: '29-09-2025' },
-  ];
+  const roleAvatar = (code) => {
+    const c = (code || "").toUpperCase();
+    if (c === "USER")
+      return "https://img.freepik.com/vector-cao-cap/mot-nguoi-mac-ao-so-mi-xanh-co-dong-chu-ten-cua-nguoi-do_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
+    if (c === "ADMIN")
+      return "https://cdn.vectorstock.com/i/1000v/51/87/student-avatar-user-profile-icon-vector-47025187.jpg";
+    if (c === "LIBRARIAN")
+      return "https://static.vecteezy.com/system/resources/previews/043/900/708/non_2x/user-profile-icon-illustration-vector.jpg";
+    return "";
+  };
 
-  const handleConfirm = (bookId) => {
-    console.log('Confirm action for book:', bookId);
-    
-    // Tạo dữ liệu thành công mẫu
-    const successData = {
-      ticketIds: '1,3,4,5',
-      total: '04 phiếu',
-      returnDate: '30-12-2025'
-    };
-    
-    setSuccessData(successData);
-    
-    // Hiển thị modal thành công tương ứng
-    if (activeTab === 'borrow') {
-      setShowBorrowSuccessModal(true);
-    } else {
-      setShowReturnSuccessModal(true);
+  const mapBorrow = (it) => ({
+    id: it.id,
+    ticketId: it.id,
+    userId: String(it.userId || ""),
+    userName: it.userName || "",
+    roleCode: it.roleCode || "",
+    avatarUrl: roleAvatar(it.roleCode),
+    quantity: `${String(it.quantity ?? 0).padStart(2, "0")} Cuốn`,
+    borrowDate: it.borrowAt || "",
+    currentDate: it.borrowAt || "",
+  });
+
+  const mapReturn = (it) => ({
+    id: it.id,
+    ticketId: it.id,
+    userId: String(it.userId || ""),
+    userName: it.userName || "",
+    roleCode: it.roleCode || "",
+    avatarUrl: roleAvatar(it.roleCode),
+    quantity: `${String(it.quantity ?? 0).padStart(2, "0")} Cuốn`,
+    returnDate: it.expectedReturnAt || "",
+    currentDate: it.borrowAt || "",
+  });
+
+  const fetchBorrowWaitConfirm = async () => {
+    try {
+      const res = await getAdminBorrowList({
+        isWaiteToConfirmReturn: false,
+        isWaitToConfirmation: true,
+        isBorrowingAdmin: false,
+        isBorrowing: false,
+        isOverdue: false,
+        isBorrowingNotUser: true,
+        isReturn: false,
+        fullName: searchTerm || "",
+        name: "",
+        category: "",
+        language: "",
+        page: 0,
+        size: 50,
+      });
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        setBorrowBooks(list.map(mapBorrow));
+      } else {
+        setBorrowBooks([]);
+        message.error(
+          res?.message || "Không tải được danh sách chờ xác nhận mượn"
+        );
+      }
+    } catch (e) {
+      setBorrowBooks([]);
+      message.error(e?.message || "Không tải được danh sách chờ xác nhận mượn");
     }
   };
 
-  // Filter data based on search term
-  const filteredBorrowBooks = borrowBooks.filter(book =>
-    book.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.quantity.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.borrowDate.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const fetchReturnWaitConfirm = async () => {
+    try {
+      const res = await getAdminBorrowList({
+        isWaiteToConfirmReturn: true,
+        isWaitToConfirmation: false,
+        isBorrowingAdmin: false,
+        isBorrowing: false,
+        isOverdue: false,
+        isBorrowingNotUser: true,
+        isReturn: false,
+        fullName: searchTerm || "",
+        name: "",
+        category: "",
+        language: "",
+        page: 0,
+        size: 10,
+      });
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        setReturnBooks(list.map(mapReturn));
+      } else {
+        setReturnBooks([]);
+      }
+    } catch (e) {
+      setReturnBooks([]);
+    }
+  };
 
-  const filteredReturnBooks = returnBooks.filter(book =>
-    book.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.quantity.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.returnDate.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    fetchBorrowWaitConfirm();
+    fetchReturnWaitConfirm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Get current data based on active tab
-  const currentData = activeTab === 'borrow' ? filteredBorrowBooks : filteredReturnBooks;
-  
-  // Calculate pagination
+  const handleConfirm = (bookId) => {
+    const ticket = String(bookId);
+    Modal.confirm({
+      centered: true,
+      title: "Xác nhận",
+      content:
+        activeTab === "borrow"
+          ? `Bạn có chắc muốn chấp nhận cho mượn phiếu ${ticket}?`
+          : `Bạn có chắc muốn xác nhận trả sách cho phiếu ${ticket}?`,
+      okText: "Đồng ý",
+      cancelText: "Hủy",
+      onOk: async () => {
+        if (activeTab === "borrow") {
+          const res = await confirmBorrowTicket(ticket);
+          if (res?.statusCode === 1) {
+            message.success(
+              res?.message || `Đã chấp nhận cho mượn phiếu ${ticket}`
+            );
+            // refresh danh sách chờ mượn
+            fetchBorrowWaitConfirm();
+          } else {
+            message.error(res?.message || "Xác nhận cho mượn thất bại");
+          }
+        } else {
+          // Xác nhận trả sách
+          const res = await confirmReturnTicket(ticket);
+          if (res?.statusCode === 1) {
+            message.success(
+              res?.message || `Đã xác nhận trả sách cho phiếu ${ticket}`
+            );
+            // refresh danh sách chờ trả
+            fetchReturnWaitConfirm();
+          } else {
+            message.error(res?.message || "Xác nhận trả sách thất bại");
+          }
+        }
+      },
+    });
+  };
+
+  const handleViewDetails = async (ticket) => {
+    try {
+      const res = await getBorrowDetail(ticket.ticketId || ticket.id);
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data) ? res.data : [];
+        const books = list.map((b) => ({
+          id: b.id,
+          name: b.name,
+          category: b.category || "",
+          language: b.language || "",
+          quantity: b.quantity ?? 1,
+        }));
+        setDetailTicket({
+          ticketId: ticket.ticketId || ticket.id,
+          quantity: ticket.quantity,
+          dueDate: ticket.returnDate || ticket.borrowDate,
+          books,
+        });
+        setShowDetailModal(true);
+      } else {
+        message.error(res?.message || "Không lấy được chi tiết phiếu");
+      }
+    } catch (e) {
+      message.error(e?.message || "Không lấy được chi tiết phiếu");
+    }
+  };
+
+  // Dùng trực tiếp dữ liệu từ API (đã được filter ở server)
+  const currentData = activeTab === "borrow" ? borrowBooks : returnBooks;
   const totalPages = Math.ceil(currentData.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentPageData = currentData.slice(startIndex, endIndex);
 
-  // Reset to first page when search term changes
-  React.useEffect(() => {
+  // Reset page khi search term thay đổi
+  useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, activeTab]);
+  }, [searchTerm]);
+
+  // Gọi API khi activeTab thay đổi (gọi ngay, không debounce)
+  useEffect(() => {
+    if (activeTab === "borrow") {
+      fetchBorrowWaitConfirm();
+    } else if (activeTab === "return") {
+      fetchReturnWaitConfirm();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
+  // Gọi API khi searchTerm thay đổi (debounce 500ms để tránh gọi quá nhiều)
+  useEffect(() => {
+    // Skip khi mới mount (đã được gọi bởi useEffect activeTab)
+    const timer = setTimeout(() => {
+      if (activeTab === "borrow") {
+        fetchBorrowWaitConfirm();
+      } else if (activeTab === "return") {
+        fetchReturnWaitConfirm();
+      }
+    }, 500); // Debounce 500ms
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   return (
     <div className="p-6">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-black mb-6">
-          {activeTab === 'borrow' ? 'Xác nhận mượn sách' : 'Xác nhận trả sách'}
+          {activeTab === "borrow" ? "Xác nhận mượn sách" : "Xác nhận trả sách"}
         </h1>
-        
+
         {/* Tab Navigation and Search Bar */}
         <div className="flex items-center justify-between mb-6">
           {/* Tab Navigation */}
           <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
             <button
-              onClick={() => setActiveTab('borrow')}
-              className={`px-6 py-3 rounded-md font-medium transition-colors ${
-                activeTab === 'borrow'
-                  ? 'bg-black text-white'
-                  : 'bg-gray-200 text-black'
+              onClick={() => setActiveTab("borrow")}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                activeTab === "borrow"
+                  ? "bg-black text-white"
+                  : "bg-gray-200 text-black"
               }`}
             >
               Xác nhận mượn sách
             </button>
             <button
-              onClick={() => setActiveTab('return')}
-              className={`px-6 py-3 rounded-md font-medium transition-colors ${
-                activeTab === 'return'
-                  ? 'bg-black text-white'
-                  : 'bg-gray-200 text-black'
+              onClick={() => setActiveTab("return")}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${
+                activeTab === "return"
+                  ? "bg-black text-white"
+                  : "bg-gray-200 text-black"
               }`}
             >
               Xác nhận trả sách
@@ -132,15 +262,34 @@ const ConfirmBooks = () => {
           {/* Search Bar */}
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                className="h-5 w-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
             <input
               type="text"
-              placeholder="Tìm kiếm"
+              placeholder="Tìm theo tên người mượn sách"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  if (activeTab === "borrow") {
+                    fetchBorrowWaitConfirm();
+                  } else if (activeTab === "return") {
+                    fetchReturnWaitConfirm();
+                  }
+                }
+              }}
               className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent"
             />
           </div>
@@ -149,18 +298,20 @@ const ConfirmBooks = () => {
 
       {/* Table Content */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        {activeTab === 'borrow' ? (
-          <BorrowConfirmTable 
-            books={currentPageData} 
+        {activeTab === "borrow" ? (
+          <BorrowConfirmTable
+            books={currentPageData}
             onConfirm={handleConfirm}
+            onViewDetails={handleViewDetails}
           />
         ) : (
-          <ReturnConfirmTable 
-            books={currentPageData} 
+          <ReturnConfirmTable
+            books={currentPageData}
             onConfirm={handleConfirm}
+            onViewDetails={handleViewDetails}
           />
         )}
-        
+
         {/* Pagination */}
         {totalPages > 1 && (
           <Pagination
@@ -173,30 +324,23 @@ const ConfirmBooks = () => {
         )}
       </div>
 
-      {/* Success Modals */}
-      <BorrowSuccessModal
-        isOpen={showBorrowSuccessModal}
-        onClose={() => {
-          setShowBorrowSuccessModal(false);
-          setSuccessData(null);
-        }}
-        ticketData={successData}
-      />
+      {/* Success notifications are shown via antd message */}
 
-      <ReturnSuccessModal
-        isOpen={showReturnSuccessModal}
+      {/* Detail Modal */}
+      <BorrowedBookDetailsModal
+        isOpen={showDetailModal}
         onClose={() => {
-          setShowReturnSuccessModal(false);
-          setSuccessData(null);
+          setShowDetailModal(false);
+          setDetailTicket(null);
         }}
-        ticketData={successData}
+        ticketData={detailTicket}
       />
     </div>
   );
 };
 
-// Component cho bảng xác nhận mượn sách
-const BorrowConfirmTable = ({ books, onConfirm }) => {
+// Bảng xác nhận mượn: hiển thị Người mượn sách và 2 icon hành động
+const BorrowConfirmTable = ({ books, onConfirm, onViewDetails }) => {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-gray-200">
@@ -206,19 +350,19 @@ const BorrowConfirmTable = ({ books, onConfirm }) => {
               ID phiếu
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID người dùng
+              Người mượn sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Số lượng
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày mượn sách
+              Ngày mượn
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày mượn sách
+              Ngày hiện tại
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Xác nhận
+              Hành động
             </th>
           </tr>
         </thead>
@@ -229,7 +373,25 @@ const BorrowConfirmTable = ({ books, onConfirm }) => {
                 {book.ticketId}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.userId}
+                <div className="flex items-center space-x-3">
+                  {book.avatarUrl && (
+                    <img
+                      src={book.avatarUrl}
+                      alt={book.userName || book.userId}
+                      className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                      onError={(e) => {
+                        e.target.src =
+                          "https://via.placeholder.com/32x32?text=U";
+                      }}
+                    />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">
+                      {book.userName || `User ${book.userId}`}
+                    </p>
+                    <p className="text-xs text-gray-500">ID: {book.userId}</p>
+                  </div>
+                </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 {book.quantity}
@@ -241,21 +403,52 @@ const BorrowConfirmTable = ({ books, onConfirm }) => {
                 {book.currentDate}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button
-                  onClick={() => onConfirm(book.id)}
-                  className="text-gray-600 hover:text-gray-900 transition-colors"
-                  title="Xác nhận"
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                </button>
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => onViewDetails && onViewDetails(book)}
+                    className="text-green-600 hover:text-green-900 transition-colors"
+                    title="Xem chi tiết"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => onConfirm(book.id)}
+                    className="text-blue-600 hover:text-blue-900 transition-colors"
+                    title="Chấp nhận"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      
+
       {books.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           Không có yêu cầu mượn sách nào
@@ -265,8 +458,8 @@ const BorrowConfirmTable = ({ books, onConfirm }) => {
   );
 };
 
-// Component cho bảng xác nhận trả sách
-const ReturnConfirmTable = ({ books, onConfirm }) => {
+// Bảng xác nhận trả sách
+const ReturnConfirmTable = ({ books, onConfirm, onViewDetails }) => {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-gray-200">
@@ -276,19 +469,19 @@ const ReturnConfirmTable = ({ books, onConfirm }) => {
               ID phiếu
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ID người dùng
+              Người mượn sách
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Số lượng
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày trả sách
+              Ngày trả dự kiến
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Ngày mượn sách
+              Ngày hiện tại
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Xác nhận
+              Hành động
             </th>
           </tr>
         </thead>
@@ -299,7 +492,25 @@ const ReturnConfirmTable = ({ books, onConfirm }) => {
                 {book.ticketId}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {book.userId}
+                <div className="flex items-center space-x-3">
+                  {book.avatarUrl && (
+                    <img
+                      src={book.avatarUrl}
+                      alt={book.userName || book.userId}
+                      className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                      onError={(e) => {
+                        e.target.src =
+                          "https://via.placeholder.com/32x32?text=U";
+                      }}
+                    />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">
+                      {book.userName || `User ${book.userId}`}
+                    </p>
+                    <p className="text-xs text-gray-500">ID: {book.userId}</p>
+                  </div>
+                </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 {book.quantity}
@@ -311,21 +522,52 @@ const ReturnConfirmTable = ({ books, onConfirm }) => {
                 {book.currentDate}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button
-                  onClick={() => onConfirm(book.id)}
-                  className="text-gray-600 hover:text-gray-900 transition-colors"
-                  title="Xác nhận"
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                </button>
+                <div className="flex space-x-2">
+                  <button
+                    onClick={() => onViewDetails && onViewDetails(book)}
+                    className="text-green-600 hover:text-green-900 transition-colors"
+                    title="Xem chi tiết"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => onConfirm(book.id)}
+                    className="text-blue-600 hover:text-blue-900 transition-colors"
+                    title="Chấp nhận"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      
+
       {books.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           Không có yêu cầu trả sách nào

@@ -34,7 +34,24 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
                   {book.id}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {book.name}
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 rounded-lg border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0">
+                      {book.imageUrl ? (
+                        <img
+                          src={book.imageUrl}
+                          alt={book.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-base font-semibold text-gray-500">
+                          {(book.name || "U").trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm font-medium text-gray-900 truncate flex-1">
+                      {book.name}
+                    </span>
+                  </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.genre}

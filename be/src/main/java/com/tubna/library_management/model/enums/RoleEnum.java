@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
 
 public enum RoleEnum {
-    MANAGER("Quản lý"),
+    ADMIN("Quản trị viên"),
     USER("Người dùng"),
     LIBRARIAN("Thủ thư");
 

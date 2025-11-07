@@ -1,13 +1,33 @@
 import React, { useState } from 'react';
+import { message } from 'antd';
 import Logo from '../../components/ui/Logo';
 
 const ForgotPassword = ({ onBack, onSendOTP }) => {
-  const [email, setEmail] = useState('buinguyenanhtu2001@gmail.com');
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Xử lý gửi email reset password
-    onSendOTP(email);
+    if (loading) return;
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      message.warning('Vui lòng nhập email');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      message.warning('Email không hợp lệ');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await onSendOTP(trimmedEmail);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,9 +75,10 @@ const ForgotPassword = ({ onBack, onSendOTP }) => {
             
             <button 
               type="submit"
-              className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors"
+              disabled={loading}
+              className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:opacity-60"
             >
-              Đặt lại mật khẩu
+              {loading ? 'Đang gửi...' : 'Đặt lại mật khẩu'}
             </button>
           </form>
           </div>

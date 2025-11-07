@@ -1,18 +1,44 @@
-import React, { useState } from 'react';
-import Logo from '../../components/ui/Logo';
+import React, { useState } from "react";
+import { message } from "antd";
+import Logo from "../../components/ui/Logo";
 
 const ResetPassword = ({ onBack, onResetPassword }) => {
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      alert('Mật khẩu xác nhận không khớp!');
+    if (loading) return;
+
+    if (!newPassword || !confirmPassword) {
+      message.warning("Vui lòng nhập đầy đủ mật khẩu");
       return;
     }
-    // Xử lý đặt lại mật khẩu
-    onResetPassword(newPassword);
+
+    if (newPassword !== confirmPassword) {
+      message.error("Mật khẩu xác nhận không khớp");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      message.warning("Mật khẩu phải có ít nhất 6 ký tự");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const success = await onResetPassword({
+        newPassword,
+        confirmPassword,
+      });
+      if (success) {
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -71,11 +97,12 @@ const ResetPassword = ({ onBack, onResetPassword }) => {
                 />
               </div>
               
-              <button 
+              <button
                 type="submit"
-                className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors"
+                disabled={loading}
+                className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:opacity-60"
               >
-                Đặt lại mật khẩu
+                {loading ? "Đang xử lý..." : "Đặt lại mật khẩu"}
               </button>
             </form>
           </div>

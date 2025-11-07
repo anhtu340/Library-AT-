@@ -1,74 +1,197 @@
-import React, { useState } from 'react';
-import BorrowerSidebar from '../../components/ui/BorrowerSidebar';
-import UserHeader from '../../components/ui/UserHeader';
-import UserBorrowedBooksTable from '../../components/books/UserBorrowedBooksTable';
-import ReturnBookModal from '../../components/modals/ReturnBookModal';
-import BorrowedBookDetailsModal from '../../components/modals/BorrowedBookDetailsModal';
+import React, { useEffect, useState } from "react";
+import BorrowerSidebar from "../../components/ui/BorrowerSidebar";
+import UserHeader from "../../components/ui/UserHeader";
+import UserBorrowedBooksTable from "../../components/books/UserBorrowedBooksTable";
+import BorrowedBookDetailsModal from "../../components/modals/BorrowedBookDetailsModal";
+import {
+  getBorrowList,
+  getBorrowDetail,
+  returnBorrow,
+} from "../../api/admin/books";
+import { message, Modal } from "antd";
 
-const BorrowedBooksPage = () => {
-  const [activeTab, setActiveTab] = useState('borrowed');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showReturnModal, setShowReturnModal] = useState(false);
+const BorrowedBooksPage = ({ currentUser, onLogout, onProfileUpdated }) => {
+  const [activeTab, setActiveTab] = useState("borrowed");
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
+  const [selectedTickets, setSelectedTickets] = useState([]);
+  const [borrowedBooks, setBorrowedBooks] = useState([]);
+  const [returnedBooks, setReturnedBooks] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const displayName = currentUser?.fullName || currentUser?.username || "";
+  const displayRole = currentUser?.roleName || currentUser?.roleCode || "";
 
-  // Generate sample data for borrowed books
-  const borrowedBooks = Array.from({ length: 50 }, (_, i) => ({
-    id: i + 1,
-    ticketId: `00${String(i + 1).padStart(2, '0')}`,
-    borrowerId: String(i + 1),
-    borrowerName: `Nguyễn Văn ${String.fromCharCode(65 + (i % 26))}`,
-    quantity: `${String(Math.floor(Math.random() * 5) + 1).padStart(2, '0')} Cuốn`,
-    dueDate: `${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}-2025`,
-    currentDate: '25-09-2025',
-    avatarUrl: `https://i.pravatar.cc/40?img=${(i % 70) + 1}`,
-    status: 'borrowed' // borrowed, returned
-  }));
+  const mapBorrowItem = (it) => ({
+    id: it.id, // mã phiếu AT-xx
+    ticketId: it.id,
+    borrowerId: String(it.userId || ""),
+    borrowerName: "", // BE không trả tên trong response này
+    quantity: `${String(it.quantity ?? 0).padStart(2, "0")} Cuốn`,
+    dueDate: it.expectedReturnAt || "",
+    currentDate: it.borrowAt || "",
+    status:
+      Number(it.status) === 2
+        ? "borrowed"
+        : Number(it.status) === 3
+          ? "request_return"
+          : "overdue",
+    statusId: Number(it.status) || 2,
+  });
 
-  // Generate sample data for returned books
-  const returnedBooks = Array.from({ length: 30 }, (_, i) => ({
-    id: i + 1,
-    ticketId: `00${String(i + 51).padStart(2, '0')}`,
-    borrowerId: String(i + 51),
-    borrowerName: `Trần Thị ${String.fromCharCode(65 + (i % 26))}`,
-    quantity: `${String(Math.floor(Math.random() * 3) + 1).padStart(2, '0')} Cuốn`,
-    dueDate: `${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}-2024`,
-    currentDate: '25-09-2025',
-    returnDate: `${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}-${String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')}-2024`,
-    avatarUrl: `https://i.pravatar.cc/40?img=${((i + 50) % 70) + 1}`,
-    status: 'returned'
-  }));
-
-  const handleViewReturnSlip = () => {
-    setShowReturnModal(true);
+  const fetchBorrowed = async () => {
+    setLoading(true);
+    try {
+      const res = await getBorrowList({
+        isWaiteToConfirmReturn: false,
+        isWaitToConfirmation: false,
+        isBorrowingAdmin: false,
+        isBorrowing: true,
+        isOverdue: false,
+        isBorrowingNotUser: false,
+        isReturn: false,
+        fullName: "",
+        name: "",
+        category: "",
+        language: "",
+        page: 0,
+        size: 10,
+      });
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        setBorrowedBooks(list.map(mapBorrowItem));
+      } else {
+        setBorrowedBooks([]);
+        message.error(res?.message || "Không tải được danh sách đang mượn");
+      }
+    } catch (e) {
+      setBorrowedBooks([]);
+      message.error(e?.message || "Không tải được danh sách đang mượn");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleViewDetails = (ticket) => {
-    setSelectedTicket(ticket);
-    setShowDetailsModal(true);
+  const fetchReturned = async () => {
+    try {
+      const res = await getBorrowList({
+        isWaiteToConfirmReturn: false,
+        isWaitToConfirmation: false,
+        isBorrowingAdmin: false,
+        isBorrowing: false,
+        isOverdue: false,
+        isBorrowingNotUser: false,
+        isReturn: true,
+        fullName: "",
+        name: "",
+        category: "",
+        language: "",
+        page: 0,
+        size: 10,
+      });
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const mapped = list.map((it) => ({
+          ...mapBorrowItem(it),
+          returnDate: it.expectedReturnAt || "",
+        }));
+        setReturnedBooks(mapped);
+      } else {
+        setReturnedBooks([]);
+      }
+    } catch {
+      setReturnedBooks([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchBorrowed();
+    fetchReturned();
+  }, []);
+
+  const handleViewReturnSlip = () => {};
+
+  const handleViewDetails = async (ticket) => {
+    try {
+      const res = await getBorrowDetail(ticket.ticketId || ticket.id);
+      if (res?.statusCode === 1) {
+        const list = Array.isArray(res?.data) ? res.data : [];
+        const books = list.map((b) => ({
+          id: b.id,
+          name: b.name,
+          category: b.category || "",
+          language: b.language || "",
+          quantity: b.quantity ?? 1,
+        }));
+        const detail = {
+          ticketId: ticket.ticketId || ticket.id,
+          quantity: ticket.quantity,
+          dueDate: ticket.dueDate,
+          books,
+        };
+        setSelectedTicket(detail);
+        setShowDetailsModal(true);
+      } else {
+        message.error(res?.message || "Không lấy được chi tiết phiếu mượn");
+      }
+    } catch (e) {
+      message.error(e?.message || "Không lấy được chi tiết phiếu mượn");
+    }
   };
 
   const handleReturnBook = (ticket) => {
     setSelectedTicket(ticket);
-    setShowReturnModal(true);
+    const code = ticket.ticketId || ticket.id;
+    Modal.confirm({
+      centered: true,
+      title: "Xác nhận trả sách",
+      content: `Bạn có chắc muốn trả sách cho phiếu ${code}?`,
+      okText: "Đồng ý",
+      cancelText: "Hủy",
+      onOk: async () => {
+        try {
+          const res = await returnBorrow(code);
+          if (res?.statusCode === 1) {
+            message.success(res?.message || "Trả sách thành công");
+            setSelectedTicket(null);
+            fetchBorrowed();
+            fetchReturned();
+          } else {
+            message.error(res?.message || "Trả sách thất bại");
+          }
+        } catch (e) {
+          message.error(e?.message || "Trả sách thất bại");
+        }
+      },
+    });
   };
 
-  const handleConfirmReturn = () => {
-    // Logic to handle book return
-    console.log('Returning book:', selectedTicket);
-    setShowReturnModal(false);
-    setSelectedTicket(null);
+  const handleConfirmReturn = async () => {
+    if (!selectedTicket) return;
+    try {
+      const code = selectedTicket.ticketId || selectedTicket.id;
+      const res = await returnBorrow(code);
+      if (res?.statusCode === 1) {
+        message.success(res?.message || "Trả sách thành công");
+        setSelectedTicket(null);
+        fetchBorrowed();
+        fetchReturned();
+      } else {
+        message.error(res?.message || "Trả sách thất bại");
+      }
+    } catch (e) {
+      message.error(e?.message || "Trả sách thất bại");
+    }
   };
 
-  const filteredBorrowedBooks = borrowedBooks.filter(book =>
-    book.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.borrowerName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const filteredReturnedBooks = returnedBooks.filter(book =>
-    book.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    book.borrowerName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const handleToggleTicket = (ticket, checked) => {
+    if (checked) {
+      setSelectedTickets((prev) =>
+        prev.some((t) => t.id === ticket.id) ? prev : [...prev, ticket]
+      );
+    } else {
+      setSelectedTickets((prev) => prev.filter((t) => t.id !== ticket.id));
+    }
+  };
 
   return (
     <div className="h-screen flex bg-gray-100 overflow-hidden">
@@ -78,37 +201,45 @@ const BorrowedBooksPage = () => {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <UserHeader />
+        <UserHeader
+          userName={displayName}
+          userRole={displayRole}
+          currentUser={currentUser}
+          onLogout={onLogout}
+          onProfileUpdated={onProfileUpdated}
+        />
 
         {/* Content */}
         <div className="flex-1 bg-gray-100 p-6 overflow-y-auto">
           <div className="bg-white rounded-lg shadow-sm">
             {/* Page Header */}
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h1 className="text-2xl font-bold text-gray-900">Danh sách sách đã mượn</h1>
+            <div className="px-6 py-4  border-gray-200">
+              <h1 className="text-2xl font-bold text-gray-900">
+                Danh sách sách đã mượn
+              </h1>
             </div>
 
             {/* Tabs and Action Bar */}
-            <div className="px-6 py-4 border-b border-gray-200">
+            <div className="px-6 py-4 border-gray-200">
               <div className="flex justify-between items-center">
                 {/* Tabs - Left side */}
                 <div className="flex space-x-1">
                   <button
-                    onClick={() => setActiveTab('borrowed')}
+                    onClick={() => setActiveTab("borrowed")}
                     className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === 'borrowed'
-                        ? 'bg-black text-white'
-                        : 'text-gray-500 hover:text-gray-700'
+                      activeTab === "borrowed"
+                        ? "bg-black text-white"
+                        : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
                     Sách đang mượn
                   </button>
                   <button
-                    onClick={() => setActiveTab('returned')}
+                    onClick={() => setActiveTab("returned")}
                     className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === 'returned'
-                        ? 'bg-black text-white'
-                        : 'text-gray-500 hover:text-gray-700'
+                      activeTab === "returned"
+                        ? "bg-black text-white"
+                        : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
                     Sách đã trả
@@ -116,47 +247,24 @@ const BorrowedBooksPage = () => {
                 </div>
 
                 {/* Action buttons - Right side */}
-                <div className="flex items-center space-x-4">
-                  <button
-                    onClick={handleViewReturnSlip}
-                    className="bg-black text-white px-4 py-2 rounded-lg flex items-center space-x-2 hover:bg-gray-800 transition-colors"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    <span>Xem phiếu trả</span>
-                  </button>
-
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Tìm theo ID hoặc tên sách, thể loại, tác giả"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-80 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent"
-                    />
-                  </div>
-                </div>
+                <div className="flex items-center space-x-4" />
               </div>
             </div>
 
             {/* Table */}
             <div className="p-6">
-              {activeTab === 'borrowed' ? (
+              {activeTab === "borrowed" ? (
                 <UserBorrowedBooksTable
-                  books={filteredBorrowedBooks}
+                  books={borrowedBooks}
                   onViewDetails={handleViewDetails}
                   onReturnBook={handleReturnBook}
                   title="Sách đang mượn"
+                  selectedTickets={selectedTickets}
+                  onToggle={handleToggleTicket}
                 />
               ) : (
                 <UserBorrowedBooksTable
-                  books={filteredReturnedBooks}
+                  books={returnedBooks}
                   onViewDetails={handleViewDetails}
                   onReturnBook={handleReturnBook}
                   title="Sách đã trả"
@@ -168,16 +276,7 @@ const BorrowedBooksPage = () => {
         </div>
       </div>
 
-      {/* Modals */}
-      <ReturnBookModal
-        isOpen={showReturnModal}
-        onClose={() => {
-          setShowReturnModal(false);
-          setSelectedTicket(null);
-        }}
-        onConfirm={handleConfirmReturn}
-        ticketData={selectedTicket}
-      />
+      {/* Xác nhận trả sách dùng Modal.confirm (antd) thay cho modal custom */}
 
       <BorrowedBookDetailsModal
         isOpen={showDetailsModal}

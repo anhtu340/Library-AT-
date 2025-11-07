@@ -11,6 +11,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,6 +56,11 @@ public class AuthService extends BaseService{
 
     public CommonResponse<?> register(@Valid RegisterReq req) {
         try {
+            UserEntity found = userRepository.findByEmail(req.getEmail())
+                    .orElse(null);
+            if(!ObjectUtils.isEmpty(found)) {
+                throw new EntityNotFoundException(msg("error.register.email.found", req.getEmail()));
+            }
             // Validate Password
             if (!StringUtils.equals(req.getPassword(), req.getConfirmPassword())) {
                 throw new RuntimeException(msg("error.password.not.match"));

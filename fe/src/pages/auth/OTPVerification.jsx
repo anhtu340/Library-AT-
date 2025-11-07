@@ -1,13 +1,31 @@
-import React, { useState } from 'react';
-import Logo from '../../components/ui/Logo';
+import React, { useState } from "react";
+import { message } from "antd";
+import Logo from "../../components/ui/Logo";
 
 const OTPVerification = ({ onBack, onVerifyOTP, email }) => {
-  const [otp, setOtp] = useState('');
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleOtpChange = (value) => {
+    const digitsOnly = value.replace(/\D/g, "");
+    setOtp(digitsOnly.slice(0, 6));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Xử lý xác thực OTP
-    onVerifyOTP(otp);
+    if (loading) return;
+
+    if (otp.length !== 6) {
+      message.warning("Mã OTP phải gồm 6 chữ số");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await onVerifyOTP(otp);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,23 +56,30 @@ const OTPVerification = ({ onBack, onVerifyOTP, email }) => {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <p className="text-sm text-gray-600 mb-4">
-                Nhập mã OTP vào ô dưới đây
+                Nhập mã OTP được gửi tới email
+                {email ? (
+                  <span className="font-medium"> {email}</span>
+                ) : null}
               </p>
               <input
                 type="text"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
+                onChange={(e) => handleOtpChange(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent text-center text-lg tracking-widest"
                 placeholder="OTP"
                 maxLength="6"
+                disabled={loading}
+                inputMode="numeric"
+                pattern="[0-9]*"
               />
             </div>
             
             <button 
               type="submit"
-              className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors"
+              disabled={loading}
+              className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:opacity-60"
             >
-              Xác nhận
+              {loading ? "Đang kiểm tra..." : "Xác nhận"}
             </button>
           </form>
           </div>

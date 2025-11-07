@@ -2,6 +2,18 @@ spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Ho_Chi_Minh
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: anhtu.library@gmail.com
+    password: szprmnisgjxqdesk
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
   jpa:
     open-in-view: false
     properties:
@@ -17,7 +29,8 @@ spring:
       initial-pool-size: 1
       min-pool-size: 1
       max-pool-size: 5
-    url: jdbc:oracle:thin:@//localhost:1521/XEPDB1
+#    url: jdbc:oracle:thin:@lm-oracle:1521/XE
+    url: jdbc:oracle:thin:@localhost:1521/XE
     username: LIBRARY_MANAGEMENT
     password: LIBRARY_MANAGEMENT
 jwt:
