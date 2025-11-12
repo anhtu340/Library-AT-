@@ -31,8 +31,8 @@ const Login = ({ onSwitchToRegister, onForgotPassword, onLoginSuccess }) => {
 
       if (res?.statusCode === 1) {
         message.success(resMessage);
-        // Nếu cần truyền dữ liệu ra ngoài
-        onLoginSuccess?.(res);
+      // Nếu cần truyền dữ liệu ra ngoài
+      onLoginSuccess?.(res);
       } else {
         message.error(resMessage);
       }

@@ -25,7 +25,18 @@ const BorrowedBooksPage = ({ currentUser, onLogout, onProfileUpdated }) => {
     id: it.id, // mã phiếu AT-xx
     ticketId: it.id,
     borrowerId: String(it.userId || ""),
-    borrowerName: "", // BE không trả tên trong response này
+    borrowerName:
+      it.fullName ||
+      currentUser?.fullName ||
+      `${currentUser?.firstName || ""} ${currentUser?.lastName || ""}`.trim() ||
+      currentUser?.username ||
+      "",
+    avatarUrl:
+      it.avtUrl ||
+      it.avatarUrl ||
+      currentUser?.avtUrl ||
+      currentUser?.avatarUrl ||
+      "",
     quantity: `${String(it.quantity ?? 0).padStart(2, "0")} Cuốn`,
     dueDate: it.expectedReturnAt || "",
     currentDate: it.borrowAt || "",

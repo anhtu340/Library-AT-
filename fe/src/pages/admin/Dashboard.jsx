@@ -151,6 +151,7 @@ const Dashboard = () => {
               (user.status === "1" || user.status === 1
                 ? "Đang hoạt động"
                 : "Ngừng hoạt động"),
+            avatarUrl: user.avtUrl || user.avatarUrl || "",
           }));
           console.log("[Dashboard] Mapped librarians:", mapped);
           setLibrarians(mapped);
@@ -184,6 +185,7 @@ const Dashboard = () => {
           name: item.userName || "",
           id: item.id || "",
           bookCount: item.quantity || 0,
+          avatarUrl: item.avtUrl || item.avatarUrl || "",
         }));
         console.log("[Dashboard] Mapped overdue books:", mapped);
         setOverdueBooks(mapped);
@@ -284,6 +286,7 @@ const Dashboard = () => {
                         name={librarian.name}
                         id={librarian.id}
                         status={librarian.status}
+                        avatarUrl={librarian.avatarUrl}
                         onRefresh={() =>
                           handleRefresh("librarian", librarian.id)
                         }
@@ -312,6 +315,7 @@ const Dashboard = () => {
                         name={book.name}
                         id={book.id}
                         bookCount={book.bookCount}
+                        avatarUrl={book.avatarUrl}
                         onRefresh={() => handleRefresh("overdue", book.id)}
                       />
                     ))

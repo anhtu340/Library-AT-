@@ -39,7 +39,7 @@ public class AdminBookController {
     }
 
     @PutMapping("/book")
-    public CommonResponse<?> update(@Valid @RequestBody BookReq req) {
+    public CommonResponse<?> update(@Valid @ModelAttribute BookReq req) {
         return bookService.update(req);
     }
 

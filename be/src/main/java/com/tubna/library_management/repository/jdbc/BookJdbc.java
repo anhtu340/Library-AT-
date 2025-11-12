@@ -101,6 +101,7 @@ public class BookJdbc extends BaseRepositoryJdbc {
                 SELECT
                 bu.CODE                                           AS id,
                 MAX(bu.USER_ID)                                   AS userId,
+                MAX(u.AVT_URL)                                    AS avtUrl,
                 MAX(u.FIRST_NAME || ' ' || u.LAST_NAME)           AS userName,
                 MAX(u.ROLE_CODE)                                  AS roleCode,
                 COUNT(bu.ID)                                      AS quantity,

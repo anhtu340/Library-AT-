@@ -140,9 +140,9 @@ const BookManagement = () => {
     try {
       const body = {
         id: updatedBook.id,
-        name: (updatedBook.name || "").trim(),
-        genre: (updatedBook.genre || "").trim(),
-        language: (updatedBook.language || "").trim(),
+        name: updatedBook.name || "",
+        genre: updatedBook.genre || "",
+        language: updatedBook.language || "",
         imgUrl: updatedBook.imgUrl || null,
         quantity: parseInt(updatedBook.totalQuantity, 10) || 0,
         file: updatedBook.file || null,

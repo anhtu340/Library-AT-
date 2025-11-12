@@ -47,9 +47,9 @@ const PermissionsTable = ({ librarians, onDelete, onEdit, onDetail }) => {
                   <div className="flex items-center">
                     <div className="w-10 h-10 rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden mr-2">
                       {librarian.avatarUrl ? (
-                        <img
-                          src={librarian.avatarUrl}
-                          alt={librarian.name}
+                      <img
+                        src={librarian.avatarUrl}
+                        alt={librarian.name}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -59,7 +59,7 @@ const PermissionsTable = ({ librarians, onDelete, onEdit, onDetail }) => {
                             .charAt(0)
                             .toUpperCase()}
                         </span>
-                      )}
+                    )}
                     </div>
                     <span className="text-sm font-medium text-gray-900">
                       {librarian.name}

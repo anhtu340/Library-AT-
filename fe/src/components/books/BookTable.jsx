@@ -49,7 +49,7 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
                       )}
                     </div>
                     <span className="text-sm font-medium text-gray-900 truncate flex-1">
-                      {book.name}
+                  {book.name}
                     </span>
                   </div>
                 </td>

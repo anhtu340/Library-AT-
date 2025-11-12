@@ -35,7 +35,7 @@ const UserBorrowedBooksTable = ({
                 ID phiếu
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                ID người mượn
+                Người mượn
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Số lượng
@@ -75,7 +75,39 @@ const UserBorrowedBooksTable = ({
                   {book.ticketId}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {book.borrowerId}
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden">
+                      {book.avatarUrl ? (
+                        <img
+                          src={book.avatarUrl}
+                          alt={book.borrowerName || book.borrowerId}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.src =
+                              "https://via.placeholder.com/40x40?text=U";
+                          }}
+                        />
+                      ) : (
+                        <span className="text-sm font-semibold text-gray-600">
+                          {(book.borrowerName ||
+                            book.borrowerId ||
+                            "U")
+                            .toString()
+                            .trim()
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">
+                        {book.borrowerName || `ID: ${book.borrowerId}`}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        ID: {book.borrowerId || "Không có"}
+                      </p>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.quantity}

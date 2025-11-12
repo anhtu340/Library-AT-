@@ -1,14 +1,18 @@
 import React from 'react';
 
-const OverdueBookCard = ({ name, id, bookCount, onRefresh, className = "" }) => {
+const OverdueBookCard = ({ name, id, bookCount, avatarUrl, onRefresh, className = "" }) => {
   return (
     <div className={`bg-gray-50 border border-gray-200 rounded-lg p-3 hover:bg-gray-100 transition-colors ${className}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
+          <div className="w-10 h-10 rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-sm font-semibold text-gray-600">
+                {(name || "U").trim().charAt(0).toUpperCase()}
+              </span>
+            )}
           </div>
           <div>
             <h4 className="font-medium text-black text-sm">{name} ID: {id}</h4>

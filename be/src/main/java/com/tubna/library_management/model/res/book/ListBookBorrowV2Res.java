@@ -12,6 +12,7 @@ public class ListBookBorrowV2Res extends PageSearchRes {
     private String id;
     private Long userId;
     private String userName;
+    private String avtUrl;
     private String roleCode;
     private Integer quantity;
     private String borrowAt;

@@ -97,7 +97,7 @@ const ResetPassword = ({ onBack, onResetPassword }) => {
                 />
               </div>
               
-              <button
+              <button 
                 type="submit"
                 disabled={loading}
                 className="w-full bg-black text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:opacity-60"

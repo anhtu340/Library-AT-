@@ -26,7 +26,10 @@ const BorrowedBooks = () => {
     quantity: String(it.quantity ?? 0),
     dueDate: it.expectedReturnAt || "",
     currentDate: it.borrowAt || "",
-    avatarUrl: (() => {
+    avatarUrl:
+      it.avtUrl ||
+      it.avatarUrl ||
+      (() => {
       const code = (it.roleCode || "").toUpperCase();
       if (code === "USER") {
         return "https://img.freepik.com/vector-cao-cap/mot-nguoi-mac-ao-so-mi-xanh-co-dong-chu-ten-cua-nguoi-do_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
@@ -83,7 +86,7 @@ const BorrowedBooks = () => {
       });
       const list = res?.data;
       console.log("[BorrowedBooks] Overdue books list:", list);
-      setOverdueBooks(list.map(mapItem));
+        setOverdueBooks(list.map(mapItem));
     } catch (e) {
       console.error("[BorrowedBooks] fetchOverdue error:", e);
       setOverdueBooks([]);

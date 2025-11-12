@@ -86,11 +86,11 @@ const UpdateBookModal = ({ isOpen, onClose, onSubmit, bookData }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (validateForm()) {
-      const file = fileList.length > 0 ? fileList[0].originFileObj : null;
-      onSubmit({ ...bookData, ...formData, file: file });
-      setErrors({});
-    }
+    const file = fileList.length > 0 ? fileList[0].originFileObj : null;
+    onSubmit({ ...bookData, ...formData, file: file });
+    setErrors({});
+    // if (validateForm()) {
+    // }
   };
 
   const handleClose = () => {
@@ -107,9 +107,7 @@ const UpdateBookModal = ({ isOpen, onClose, onSubmit, bookData }) => {
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 bg-gray-200 rounded-t-lg">
-          <h2 className="text-lg font-semibold text-gray-800">
-            Cập nhật sách
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-800">Cập nhật sách</h2>
           <button
             onClick={handleClose}
             className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-300 rounded transition-colors"

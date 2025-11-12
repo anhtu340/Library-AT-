@@ -8,9 +8,9 @@ const ConfirmDeleteUserModal = ({ isOpen, onClose, onConfirm, userName }) => {
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 bg-gray-200 rounded-t-lg">
-          <h2 className="text-lg font-semibold text-gray-800">
-            Xác nhận xóa người dùng
-          </h2>
+            <h2 className="text-lg font-semibold text-gray-800">
+              Xác nhận xóa người dùng
+            </h2>
           <button
             onClick={onClose}
             className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-300 rounded transition-colors"

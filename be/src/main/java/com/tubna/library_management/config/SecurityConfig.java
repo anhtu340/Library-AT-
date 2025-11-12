@@ -37,7 +37,8 @@ public class SecurityConfig {
                                 "/authentication/**",
                                 "/user/forgot-password-1",
                                 "/user/forgot-password-2",
-                                "/user/valid-otp"
+                                "/user/valid-otp",
+                                "/public/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
