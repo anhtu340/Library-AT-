@@ -5,7 +5,7 @@ services:
   be:
     build:
       context: ./be
-      dockerfile: Dockerfile
+      dockerfile: dockerFile
     image: lm-be
     container_name: lm-be
     environment:
@@ -46,7 +46,8 @@ services:
       - "1521:1521"
     volumes:
       - db-data:/opt/oracle/oradata
-      - ./init.sql:/opt/oracle/scripts/setup
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql
+
     networks:
       - lm-network
 

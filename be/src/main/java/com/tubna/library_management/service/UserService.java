@@ -73,6 +73,11 @@ public class UserService extends BaseService {
             entity.setFullNameLower(DataConvertUtil.normalizeVietnamese(fullName).toLowerCase());
             entity.setStatus(true);
             String imageUrl = "";
+
+            if(req.getFile() == null) {
+                imageUrl = "https://img.freepik.com/vector-cao-cap/m%E1%BB%99t-ng%C6%B0%E1%BB%9Di-m%E1%BA%B7c-%C3%A1o-s%C6%A1-mi-xanh-c%C3%B3-d%C3%B2ng-ch%E1%BB%AF-t%C3%AAn-c%E1%BB%A7a-ng%C6%B0%E1%BB%9Di-%C4%91%C3%B3_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
+            } else {
+
             if (req.getId() != null && !req.getFile().isEmpty()) {
                 imageUrl = fileService.uploadImageFile(req.getFile());
             }
@@ -85,6 +90,8 @@ public class UserService extends BaseService {
             if (req.getId() == null && req.getFile().isEmpty()) {
                 imageUrl = "https://img.freepik.com/vector-cao-cap/m%E1%BB%99t-ng%C6%B0%E1%BB%9Di-m%E1%BA%B7c-%C3%A1o-s%C6%A1-mi-xanh-c%C3%B3-d%C3%B2ng-ch%E1%BB%AF-t%C3%AAn-c%E1%BB%A7a-ng%C6%B0%E1%BB%9Di-%C4%91%C3%B3_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
             }
+            }
+
             entity.setAvtUrl(imageUrl);
             userRepository.save(entity);
             return req.getId() == null ? CommonResponse.okMessage(msg("success.user.created", entity.getFirstName() + " " + entity.getLastName()))

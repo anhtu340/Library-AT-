@@ -29,8 +29,8 @@ spring:
       initial-pool-size: 1
       min-pool-size: 1
       max-pool-size: 5
-#    url: jdbc:oracle:thin:@lm-oracle:1521/XE
-    url: jdbc:oracle:thin:@localhost:1521/XE
+    url: jdbc:oracle:thin:@lm-oracle:1521/XEPDB1
+#    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
     username: LIBRARY_MANAGEMENT
     password: LIBRARY_MANAGEMENT
 jwt:
