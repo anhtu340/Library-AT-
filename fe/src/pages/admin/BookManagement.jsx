@@ -32,6 +32,8 @@ const BookManagement = () => {
     const name = (newBook?.name || "").trim();
     const language = (newBook?.language || "").trim();
     const genre = (newBook?.genre || "").trim();
+    const authorName = (newBook?.authorName || "").trim();
+    const yop = (newBook?.yop || null);
     const qty = parseInt(newBook?.totalQuantity, 10);
     const file = newBook?.file || null;
     if (!name || !language || !genre) {
@@ -47,6 +49,8 @@ const BookManagement = () => {
         name,
         category: genre,
         language,
+        authorName,
+        yop,
         quantity: qty,
         file: file,
       });
@@ -86,6 +90,8 @@ const BookManagement = () => {
           language: it.language || "",
           // giữ nguyên các field trả về từ API để bảng dùng trực tiếp
           quantity: it.quantity ?? 0,
+          authorName: it.authorName,
+          yop: it.yop,
           availableQuantity: Number(it.available ?? 0),
           imageUrl: it.imgUrl || undefined,
           available: (it.quantity ?? 0) > 0,
@@ -119,6 +125,8 @@ const BookManagement = () => {
         const mapped = {
           id: d.id,
           name: d.name,
+          authorName: d.authorName,
+          yop: d.yop,
           genre: d.category || "",
           language: d.language || "",
           totalQuantity: d.quantity ?? 0,
@@ -142,6 +150,8 @@ const BookManagement = () => {
         id: updatedBook.id,
         name: updatedBook.name || "",
         genre: updatedBook.genre || "",
+        authorName: updatedBook.authorName || "",
+        yop: updatedBook.yop || "",
         language: updatedBook.language || "",
         imgUrl: updatedBook.imgUrl || null,
         quantity: parseInt(updatedBook.totalQuantity, 10) || 0,
@@ -171,6 +181,8 @@ const BookManagement = () => {
         const mapped = {
           id: d.id,
           name: d.name,
+          authorName: d.authorName,
+          yop: d.yop,
           genre: d.category || "",
           language: d.language || "",
           quantity: d.quantity ?? 0,

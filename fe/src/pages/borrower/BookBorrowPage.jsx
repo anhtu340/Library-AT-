@@ -17,7 +17,7 @@ const BookBorrowPage = ({ currentUser, onLogout, onProfileUpdated }) => {
   const [selectedBook, setSelectedBook] = useState(null);
   const [searchField, setSearchField] = useState("name"); // name | genre | language
   const [showFilterMenu, setShowFilterMenu] = useState(false);
-  const openCartRef = useRef(() => {});
+  const openCartRef = useRef(() => { });
   const displayName = currentUser?.fullName || currentUser?.username || "";
   const displayRole = currentUser?.roleName || currentUser?.roleCode || "";
 
@@ -40,6 +40,8 @@ const BookBorrowPage = ({ currentUser, onLogout, onProfileUpdated }) => {
           name: it.name,
           genre: it.category || "",
           language: it.language || "",
+          authorName: it.authorName || "",
+          yop: it.yop || "",
           totalQuantity: it.quantity ?? 0,
           imageUrl: it.imgUrl || undefined,
         }));
@@ -202,9 +204,8 @@ const BookBorrowPage = ({ currentUser, onLogout, onProfileUpdated }) => {
                                 setSearchField(opt.key);
                                 setShowFilterMenu(false);
                               }}
-                              className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
-                                searchField === opt.key ? "font-semibold" : ""
-                              }`}
+                              className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${searchField === opt.key ? "font-semibold" : ""
+                                }`}
                             >
                               {opt.label}
                             </button>

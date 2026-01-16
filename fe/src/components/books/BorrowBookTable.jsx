@@ -46,6 +46,12 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onToggle }) => {
                 Ngôn ngữ
               </th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                Tác giả
+              </th>
+              <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
+                Ngày xuất bản
+              </th>
+              <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                 Khả dụng
               </th>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
@@ -74,10 +80,10 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onToggle }) => {
                         </span>
                       )}
                     </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
-                      {book.name}
-                    </p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {book.name}
+                      </p>
                     </div>
                   </div>
                 </td>
@@ -87,13 +93,18 @@ const BorrowBookTable = ({ books, searchTerm, selectedBooks, onToggle }) => {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.language}
                 </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {book.authorName}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {book.yop}
+                </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                      (book.totalQuantity ?? 0) > 0
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
+                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${(book.totalQuantity ?? 0) > 0
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                      }`}
                   >
                     {(book.totalQuantity ?? 0) > 0 ? "Có sẵn" : "Đã mượn"}
                   </span>

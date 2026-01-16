@@ -9,6 +9,8 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
     name: "",
     language: "",
     genre: "",
+    authorName: "",
+    yop: null,
     totalQuantity: "",
   });
 
@@ -37,6 +39,12 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
     if (!formData.name.trim()) {
       newErrors.name = "Tên sách là bắt buộc";
     }
+
+
+    if (!formData.authorName.trim()) {
+      newErrors.name = "Tên tác giả là bắt buộc";
+    }
+
 
     if (!formData.language.trim()) {
       newErrors.language = "Ngôn ngữ là bắt buộc";
@@ -80,11 +88,15 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
         name: formData.name.trim(),
         language: formData.language.trim(),
         genre: formData.genre.trim(),
+        authorName: formData.authorName.trim(),
+        yop: formData.yop,
         totalQuantity: String(parseInt(formData.totalQuantity, 10) || ""),
         file: file,
       };
+
+      console.log(">>> Create book: ", cleaned)
       onSubmit(cleaned);
-      setFormData({ name: "", language: "", genre: "", totalQuantity: "" });
+      setFormData({ name: "", language: "", genre: "", totalQuantity: "", authorName: "" });
       setFileList([]);
       setErrors({});
     }
@@ -104,7 +116,7 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 bg-gray-200 rounded-t-lg">
-            <h2 className="text-lg font-semibold text-gray-800">Thêm sách</h2>
+          <h2 className="text-lg font-semibold text-gray-800">Thêm sách</h2>
           <button
             onClick={handleClose}
             className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-300 rounded transition-colors"
@@ -136,9 +148,8 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Tên"
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${
-                  errors.name ? "border-red-500" : "border-gray-300"
-                }`}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.name ? "border-red-500" : "border-gray-300"
+                  }`}
               />
               {errors.name && (
                 <p className="text-red-500 text-xs mt-1">{errors.name}</p>
@@ -153,13 +164,40 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
                 value={formData.language}
                 onChange={handleChange}
                 placeholder="Ngôn ngữ"
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${
-                  errors.language ? "border-red-500" : "border-gray-300"
-                }`}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.language ? "border-red-500" : "border-gray-300"
+                  }`}
               />
               {errors.language && (
                 <p className="text-red-500 text-xs mt-1">{errors.language}</p>
               )}
+            </div>
+
+            {/* Tác giả và ngày xuất bản */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <input
+                  type="text"
+                  name="authorName"
+                  value={formData.authorName}
+                  onChange={handleChange}
+                  placeholder="Tác giả"
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.authorName ? "border-red-500" : "border-gray-300"
+                    }`}
+                />
+                {errors.authorName && (
+                  <p className="text-red-500 text-xs mt-1">{errors.authorName}</p>
+                )}
+              </div>
+              <input
+                type="date"
+                name="yop"
+                value={formData.yop}
+                onChange={handleChange}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.yop ? "border-red-500" : "border-gray-300"
+                  }`}
+              />
+
+
             </div>
 
             {/* Thể loại và Số lượng */}
@@ -171,9 +209,8 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
                   value={formData.genre}
                   onChange={handleChange}
                   placeholder="Thể loại"
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${
-                    errors.genre ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.genre ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.genre && (
                   <p className="text-red-500 text-xs mt-1">{errors.genre}</p>
@@ -187,9 +224,8 @@ const AddBookModal = ({ isOpen, onClose, onSubmit }) => {
                   onChange={handleChange}
                   placeholder="Tổng số lượng"
                   min="1"
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${
-                    errors.totalQuantity ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent ${errors.totalQuantity ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.totalQuantity && (
                   <p className="text-red-500 text-xs mt-1">

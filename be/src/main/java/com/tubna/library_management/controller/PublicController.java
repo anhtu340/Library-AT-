@@ -89,6 +89,20 @@ public class PublicController {
         return languages[new Random().nextInt(languages.length)];
     }
 
+    private Date fakePublishYear(Faker faker) {
+        Calendar calendar = Calendar.getInstance();
+
+        int year = faker.number().numberBetween(1980, 2024);
+        int month = faker.number().numberBetween(0, 11); // Calendar month: 0-11
+        int day = faker.number().numberBetween(1, 28);   // tránh lỗi tháng 2
+
+        calendar.set(year, month, day, 0, 0, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        return calendar.getTime();
+    }
+
+
     private void generateInsertStatement(int id, String title, String category,
                                          String language, Faker faker) {
         Book entity = new Book();
@@ -97,6 +111,8 @@ public class PublicController {
         entity.setNameLower(DataConvertUtil.normalizeVietnamese(title).toLowerCase());
         entity.setCategory(category);
         entity.setLanguage(language);
+        entity.setAuthorName(faker.name().fullName());
+        entity.setYop(fakePublishYear(faker));
         entity.setStatus(1);
         bookRepository.save(entity);
     }

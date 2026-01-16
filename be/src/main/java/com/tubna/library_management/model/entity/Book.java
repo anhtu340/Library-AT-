@@ -27,6 +27,12 @@ public class Book {
     @Column(name = "NAME")
     private String name;
 
+    @Column(name = "AUTHOR_NAME")
+    private String authorName;
+
+    @Column(name = "YOP")
+    private Date yop;
+
     @Column(name = "NAME_LOWER")
     private String nameLower;
 

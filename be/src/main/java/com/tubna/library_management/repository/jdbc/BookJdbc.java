@@ -40,6 +40,8 @@ public class BookJdbc extends BaseRepositoryJdbc {
         String query = """
                 SELECT  b.ID                           AS id,
                         b.NAME                         AS name,
+                        b.AUTHOR_NAME                  AS authorName,
+                        b.YOP                          AS yop,
                         b.CATEGORY                     AS category,
                         b.IMG_URL                      AS imgUrl,
                         b.LANGUAGE                     AS language,
@@ -127,6 +129,8 @@ public class BookJdbc extends BaseRepositoryJdbc {
         String query = """
                 SELECT  bu.ID                                                AS id,
                         b.NAME                                               AS name,
+                        b.AUTHOR_NAME                                        AS authorName,
+                        b.YOP                                                AS yop,
                         b.CATEGORY                                           AS category,
                         b.LANGUAGE                                           AS language
                 FROM BOOK_USER bu
@@ -143,6 +147,8 @@ public class BookJdbc extends BaseRepositoryJdbc {
         String query = """
                 SELECT  b.ID                                                 AS id,
                         b.NAME                                               AS name,
+                        b.AUTHOR_NAME                                        AS authorName,
+                        b.YOP                                                AS yop,
                         b.CATEGORY                                           AS category,
                         b.LANGUAGE                                           AS language
                 FROM BOOK_USER bu

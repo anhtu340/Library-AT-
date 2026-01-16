@@ -119,7 +119,7 @@ const BorrowedBooksPage = ({ currentUser, onLogout, onProfileUpdated }) => {
     fetchReturned();
   }, []);
 
-  const handleViewReturnSlip = () => {};
+  const handleViewReturnSlip = () => { };
 
   const handleViewDetails = async (ticket) => {
     try {
@@ -131,11 +131,13 @@ const BorrowedBooksPage = ({ currentUser, onLogout, onProfileUpdated }) => {
           name: b.name,
           category: b.category || "",
           language: b.language || "",
+          authorName: b.authorName || "",
           quantity: b.quantity ?? 1,
         }));
         const detail = {
           ticketId: ticket.ticketId || ticket.id,
           quantity: ticket.quantity,
+          authorName: ticket.authorName,
           dueDate: ticket.dueDate,
           books,
         };
@@ -237,21 +239,19 @@ const BorrowedBooksPage = ({ currentUser, onLogout, onProfileUpdated }) => {
                 <div className="flex space-x-1">
                   <button
                     onClick={() => setActiveTab("borrowed")}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === "borrowed"
-                        ? "bg-black text-white"
-                        : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${activeTab === "borrowed"
+                      ? "bg-black text-white"
+                      : "text-gray-500 hover:text-gray-700"
+                      }`}
                   >
                     Sách đang mượn
                   </button>
                   <button
                     onClick={() => setActiveTab("returned")}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === "returned"
-                        ? "bg-black text-white"
-                        : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${activeTab === "returned"
+                      ? "bg-black text-white"
+                      : "text-gray-500 hover:text-gray-700"
+                      }`}
                   >
                     Sách đã trả
                   </button>

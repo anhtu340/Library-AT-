@@ -20,6 +20,12 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
                 Ngôn ngữ
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Tác giả
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Ngày xuất bản
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Khả dụng
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -49,7 +55,7 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
                       )}
                     </div>
                     <span className="text-sm font-medium text-gray-900 truncate flex-1">
-                  {book.name}
+                      {book.name}
                     </span>
                   </div>
                 </td>
@@ -59,12 +65,14 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.language}
                 </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {book.authorName}
+                </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                    book.available 
-                      ? 'bg-green-100 text-green-800' 
-                      : 'bg-red-100 text-red-800'
-                  }`}>
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${book.available
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-red-100 text-red-800'
+                    }`}>
                     {book.available ? 'Có sẵn' : 'Đã mượn'}
                   </span>
                 </td>
@@ -105,7 +113,7 @@ const BookTable = ({ books, onEdit, onDelete, onView }) => {
           </tbody>
         </table>
       </div>
-      
+
       {books.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           Không tìm thấy sách nào

@@ -64,8 +64,10 @@ public class BookService extends BaseService {
             entity.setNameLower(helperString(entity.getName()));
             entity.setCategoryLower(helperString(entity.getCategory()));
             entity.setLanguageLower(helperString(entity.getLanguage()));
-            String imageUrl = fileService.uploadImageFile(req.getFile());
-            entity.setImgUrl(imageUrl);
+            if(!req.getFile().isEmpty()) {
+                String imageUrl = fileService.uploadImageFile(req.getFile());
+                entity.setImgUrl(imageUrl);
+            }
             bookRepository.save(entity);
             return CommonResponse.okMessage(msg("success.book.updated", req.getName()));
 

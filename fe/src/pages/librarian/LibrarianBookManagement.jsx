@@ -32,6 +32,8 @@ const LibrarianBookManagement = () => {
     const language = (newBook?.language || "").trim();
     const genre = (newBook?.genre || "").trim();
     const qty = parseInt(newBook?.totalQuantity, 10);
+    const authorName = (newBook?.authorName || "").trim();
+    const yop = (newBook?.yop || null);
     const file = newBook?.file || null;
     if (!name || !language || !genre) {
       message.error("Tên, ngôn ngữ và thể loại không được để trống");
@@ -46,6 +48,8 @@ const LibrarianBookManagement = () => {
         name,
         category: genre,
         language,
+        authorName,
+        yop,
         quantity: qty,
         file: file,
       });
@@ -71,6 +75,8 @@ const LibrarianBookManagement = () => {
         name: searchTerm,
         category: "",
         language: "",
+        authorName: "",
+        yop: null,
         page: targetPage - 1,
         size: 10,
       });
@@ -82,6 +88,9 @@ const LibrarianBookManagement = () => {
           genre: it.category || "",
           language: it.language || "",
           quantity: it.quantity ?? 0,
+          authorName: it.authorName ?? "",
+          yop: it.yop ?? "",
+
           availableQuantity: Number(it.available ?? 0),
           imageUrl: it.imgUrl || undefined,
           available: (it.quantity ?? 0) > 0,
@@ -117,6 +126,8 @@ const LibrarianBookManagement = () => {
           name: d.name,
           genre: d.category || "",
           language: d.language || "",
+          authorName: d.authorName || "",
+          yop: d.yop || "",
           totalQuantity: d.quantity ?? 0,
         };
         setSelectedBook(mapped);
@@ -137,8 +148,12 @@ const LibrarianBookManagement = () => {
         id: updatedBook.id,
         name: (updatedBook.name || "").trim(),
         genre: (updatedBook.genre || "").trim(),
+        authorName: updatedBook.authorName || "",
+        yop: updatedBook.yop || "",
         language: (updatedBook.language || "").trim(),
         imgUrl: updatedBook.imgUrl || null,
+        authorName: updatedBook.authorName,
+        yop: updatedBook.yop,
         quantity: parseInt(updatedBook.totalQuantity, 10) || 0,
         file: updatedBook.file || null,
       };
@@ -169,6 +184,8 @@ const LibrarianBookManagement = () => {
           genre: d.category || "",
           language: d.language || "",
           quantity: d.quantity ?? 0,
+          authorName: d.authorName ?? "",
+          yop: d.yop ?? "",
           totalQuantity: d.quantity ?? 0,
           availableQuantity: Number(d.available ?? 0),
           savedBy: d.createdBy || "",

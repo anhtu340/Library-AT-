@@ -8,7 +8,7 @@ const ViewBookDetailsModal = ({ isOpen, onClose, bookData }) => {
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 bg-gray-200 rounded-t-lg">
-            <h2 className="text-lg font-semibold text-gray-800">Xem chi tiết sách</h2>
+          <h2 className="text-lg font-semibold text-gray-800">Xem chi tiết sách</h2>
           <button
             onClick={onClose}
             className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-300 rounded transition-colors"
@@ -41,6 +41,14 @@ const ViewBookDetailsModal = ({ isOpen, onClose, bookData }) => {
                 <div className="border-b border-gray-200 pb-2">
                   <span className="text-sm text-gray-600">Ngôn ngữ: </span>
                   <span className="text-sm font-medium text-gray-800">{bookData.language}</span>
+                </div>
+                <div className="border-b border-gray-200 pb-2">
+                  <span className="text-sm text-gray-600">Tác giả: </span>
+                  <span className="text-sm font-medium text-gray-800">{bookData.authorName}</span>
+                </div>
+                <div className="border-b border-gray-200 pb-2">
+                  <span className="text-sm text-gray-600">Ngày xuất bản: </span>
+                  <span className="text-sm font-medium text-gray-800">{bookData.yop}</span>
                 </div>
                 <div className="border-b border-gray-200 pb-2">
                   <span className="text-sm text-gray-600">Số lượng còn lại: </span>

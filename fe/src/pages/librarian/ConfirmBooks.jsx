@@ -171,11 +171,14 @@ const ConfirmBooks = () => {
           name: b.name,
           category: b.category || "",
           language: b.language || "",
+          language: b.language || "",
+          authorName: b.authorName || "",
           quantity: b.quantity ?? 1,
         }));
         setDetailTicket({
           ticketId: ticket.ticketId || ticket.id,
           quantity: ticket.quantity,
+          authorName: ticket.authorName,
           dueDate: ticket.returnDate || ticket.borrowDate,
           books,
         });
@@ -239,21 +242,19 @@ const ConfirmBooks = () => {
           <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
             <button
               onClick={() => setActiveTab("borrow")}
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "borrow"
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${activeTab === "borrow"
                   ? "bg-black text-white"
                   : "bg-gray-200 text-black"
-              }`}
+                }`}
             >
               Xác nhận mượn sách
             </button>
             <button
               onClick={() => setActiveTab("return")}
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "return"
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${activeTab === "return"
                   ? "bg-black text-white"
                   : "bg-gray-200 text-black"
-              }`}
+                }`}
             >
               Xác nhận trả sách
             </button>

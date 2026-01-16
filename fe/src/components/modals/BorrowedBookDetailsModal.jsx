@@ -5,6 +5,7 @@ const BorrowedBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
 
   const books = Array.isArray(ticketData.books) ? ticketData.books : [];
 
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
@@ -54,6 +55,9 @@ const BorrowedBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
                       Ngôn ngữ
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Tác giả
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Số lượng
                     </th>
                   </tr>
@@ -72,6 +76,9 @@ const BorrowedBookDetailsModal = ({ isOpen, onClose, ticketData }) => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {book.language || ""}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {book.authorName || ""}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {book.quantity ?? 1}

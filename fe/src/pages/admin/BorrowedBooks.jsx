@@ -30,18 +30,18 @@ const BorrowedBooks = () => {
       it.avtUrl ||
       it.avatarUrl ||
       (() => {
-      const code = (it.roleCode || "").toUpperCase();
-      if (code === "USER") {
-        return "https://img.freepik.com/vector-cao-cap/mot-nguoi-mac-ao-so-mi-xanh-co-dong-chu-ten-cua-nguoi-do_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
-      }
-      if (code === "ADMIN") {
-        return "https://cdn.vectorstock.com/i/1000v/51/87/student-avatar-user-profile-icon-vector-47025187.jpg";
-      }
-      if (code === "LIBRARIAN") {
-        return "https://static.vecteezy.com/system/resources/previews/043/900/708/non_2x/user-profile-icon-illustration-vector.jpg";
-      }
-      return "";
-    })(),
+        const code = (it.roleCode || "").toUpperCase();
+        if (code === "USER") {
+          return "https://img.freepik.com/vector-cao-cap/mot-nguoi-mac-ao-so-mi-xanh-co-dong-chu-ten-cua-nguoi-do_1029948-7040.jpg?semt=ais_hybrid&w=740&q=80";
+        }
+        if (code === "ADMIN") {
+          return "https://cdn.vectorstock.com/i/1000v/51/87/student-avatar-user-profile-icon-vector-47025187.jpg";
+        }
+        if (code === "LIBRARIAN") {
+          return "https://static.vecteezy.com/system/resources/previews/043/900/708/non_2x/user-profile-icon-illustration-vector.jpg";
+        }
+        return "";
+      })(),
   });
 
   const fetchBorrowed = async () => {
@@ -86,7 +86,7 @@ const BorrowedBooks = () => {
       });
       const list = res?.data;
       console.log("[BorrowedBooks] Overdue books list:", list);
-        setOverdueBooks(list.map(mapItem));
+      setOverdueBooks(list.map(mapItem));
     } catch (e) {
       console.error("[BorrowedBooks] fetchOverdue error:", e);
       setOverdueBooks([]);
@@ -131,12 +131,14 @@ const BorrowedBooks = () => {
           id: b.id,
           name: b.name,
           category: b.category || "",
+          authorName: b.authorName || "",
           language: b.language || "",
           quantity: b.quantity ?? 1,
         }));
         const detail = {
           ticketId: ticket.ticketId || ticket.id,
           quantity: ticket.quantity,
+          authorName: ticket.authorName,
           dueDate: ticket.dueDate,
           books,
         };
@@ -165,21 +167,19 @@ const BorrowedBooks = () => {
           <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
             <button
               onClick={() => handleTabChange("borrowed")}
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "borrowed"
-                  ? "bg-black text-white"
-                  : "bg-gray-200 text-black"
-              }`}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${activeTab === "borrowed"
+                ? "bg-black text-white"
+                : "bg-gray-200 text-black"
+                }`}
             >
               Sách đang mượn
             </button>
             <button
               onClick={() => handleTabChange("overdue")}
-              className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "overdue"
-                  ? "bg-black text-white"
-                  : "bg-gray-200 text-black"
-              }`}
+              className={`px-4 py-2 rounded-md font-medium transition-colors ${activeTab === "overdue"
+                ? "bg-black text-white"
+                : "bg-gray-200 text-black"
+                }`}
             >
               Sách quá hạn
             </button>

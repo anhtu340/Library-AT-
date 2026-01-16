@@ -6,12 +6,16 @@ export async function createBookAdmin({
   category,
   language,
   quantity,
+  authorName,
+  yop,
   file,
 }) {
   const formData = new FormData();
   formData.append("name", name);
   formData.append("category", category);
   formData.append("language", language);
+  formData.append("authorName", authorName);
+  formData.append("yop", yop);
   formData.append("quantity", quantity);
   // Nếu có file, append file, nếu không, append Blob rỗng
   if (file) {
@@ -88,6 +92,8 @@ export async function updateBookAdmin({
   language,
   imgUrl,
   quantity,
+  authorName,
+  yop,
   file,
 }) {
   const category = genre;
@@ -97,6 +103,8 @@ export async function updateBookAdmin({
   formData.append("category", category);
   formData.append("language", language);
   formData.append("quantity", quantity);
+  formData.append("authorName", authorName);
+  formData.append("yop", yop);
   if (imgUrl) {
     formData.append("imgUrl", imgUrl);
   }

@@ -16,6 +16,8 @@ const BookTableWithPagination = ({
     ? books
     : books.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+  console.log(">>> Check paginatedBooks: ", paginatedBooks)
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
@@ -33,6 +35,12 @@ const BookTableWithPagination = ({
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Ngôn ngữ
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Tác giả
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Ngày xuất bản
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Khả dụng
@@ -76,13 +84,18 @@ const BookTableWithPagination = ({
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {book.language}
                 </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {book.authorName}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {book.yop}
+                </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                      (book.quantity ?? book.totalQuantity ?? 0) > 0
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
+                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${(book.quantity ?? book.totalQuantity ?? 0) > 0
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                      }`}
                   >
                     {(book.quantity ?? book.totalQuantity ?? 0) > 0
                       ? "Có sẵn"
